@@ -1,0 +1,58 @@
+:root {
+  --paper: #f6f8fb;
+  --sheet: #ffffff;
+  --ink: #17233f;
+  --muted: #56617a;
+  --line: #d5dce8;
+  --marker: #ffe45c;
+  --confirmed: #0f6b4f;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 70rem; margin: 0 auto; padding: 3rem 1.25rem; }
+h1 { margin: 0; font-size: 2.75rem; line-height: 1.1; font-weight: 800; }
+h2, h3, h4 { line-height: 1.2; }
+.lead { margin: 0.5rem 0 2rem; color: var(--muted); font-size: 1.15rem; }
+label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+textarea {
+  width: 100%;
+  padding: 1rem;
+  font: inherit;
+  color: inherit;
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  resize: vertical;
+}
+button {
+  margin-top: 0.75rem;
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--sheet);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
+.error { color: #a3251c; font-weight: 600; }
+.readiness { margin: 2.5rem 0 0.75rem; font-size: 1.75rem; }
+.message { margin: 0 0 2rem; font-size: 1.35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: var(--marker); color: inherit; padding: 0 0.15em; }
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.columns > div { border-top: 3px solid var(--ink); }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+li p { margin: 0.25rem 0 0; color: var(--muted); }
+li strong { display: block; }
+q { display: block; color: var(--muted); }
+.status { display: inline-block; font-size: 0.85rem; font-weight: 700; color: #8a5300; text-transform: capitalize; }
+.status.confirmed { color: var(--confirmed); }
+.none { color: var(--muted); }
+@media (max-width: 52rem) { .columns { grid-template-columns: 1fr; } }
