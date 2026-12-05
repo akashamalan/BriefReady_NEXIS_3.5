@@ -22,6 +22,22 @@ client expected something else.
 6. Their answers appear in your inbox. No account is needed.
 7. Reviews are saved. They are listed in the app, and a private link opens them on another device.
 
+## What we built
+
+Each part of the app, the work in the code behind it, and how to try it.
+
+| What we built | How it works | Work in the code | Try it |
+|---|---|---|---|
+| Message review | Confirmed, Unclear and Missing points, each checked against the client's words | `backend/app/services/pipeline.py`, `quote_check.py`, `checklist.py` | Paste a message and press Review |
+| Questions for each trade | The AI works out the trade, searches the web about it and writes questions; 48 built-in trades as a backup | `services/prompts.py`, `research.py`, `trades.py`, `data/trades.json` | Review a message for an unusual shop |
+| Images, PDFs and Google Maps | Reading chat screenshots and files, finding the business | `services/images.py`, `files.py`, `frontend/src/components/MapsDialog.jsx` | Use the + button, or Google Maps |
+| Client link and answer page | One-line links, pick-one or pick-many choices with drawings, Skip, remembered answers | `services/links.py`, `components/AnswerPage.jsx`, `AnswerChoices.jsx`, `Wireframe.jsx` | Create a link and open it on a phone |
+| Inbox and Saved | Client choices as cards, your own notes, editable saved reviews, private link | `services/inbox.py`, `saved.py`, `components/AnswerStack.jsx`, `Inbox.jsx`, `Saved.jsx` | Press the bell or bookmark button |
+| Staying within limits | Several AI keys in turn, request limits, 30-day deletion | `services/keys.py`, `providers.py`, `limits.py`, `database.py` | See the tests in `backend/tests` |
+
+File names without a full path are under `backend/app/` or `frontend/src/`.
+To run it yourself, follow "Run it on your computer" below.
+
 ## How it avoids inventing facts
 
 The AI reads. Plain code decides what is true.
@@ -143,7 +159,16 @@ npm run lint
 npm run build
 ```
 
-**User testing:** _TEAM TO ADD who tried it, what they said and what changed._
+**User testing:** testers and friends tried the app. Their feedback and the changes made:
+
+| What they said | What changed |
+|---|---|
+| The map is too small on a computer | A larger map beside the results |
+| Questions do not cover company contacts or the job itself | Contact and approval questions, then questions written for each trade |
+| Reviews are lost and there is only one inbox | Reviews are saved, with a private link for other devices |
+| The client link is long and looks like a scam | One-line links |
+| Answers can be sent half empty, and it is unclear how many to pick | Pick-one and pick-many labels, a check before sending, and Skip |
+| Saved items cannot be edited | Notes on client answers and editable saved reviews |
 
 ## Privacy and security
 
@@ -166,16 +191,19 @@ npm run build
 - Changing questions does not update a link already sent; a new link is needed.
 - Free AI tiers can be slow, busy or out of quota.
 - There are no accounts. Clearing browser data loses the inbox unless you saved its private link.
-- Saved reviews can be read and deleted from the private link, but not edited again.
+- Saved reviews are edited in the app; the private link page can read and delete them, not edit them.
 
 ## Team and contributions
 
-| Member | Role in the Round 1 plan | What they actually did |
-|---|---|---|
-| Akash Amalan L (leader) | AI pipeline and system design | _TO FILL IN_ |
-| Jarvis Steven J | Analysis engine and API | _TO FILL IN_ |
-| Rohithkumar K | Review screens and reply delivery | _TO FILL IN_ |
-| Sudharsan S | Design, research and evaluation | _TO FILL IN_ |
+| Member | Role in the Round 1 plan | Explains in the demo (not a record of who built it) | Code behind that part |
+|---|---|---|---|
+| Akash Amalan L (leader) | AI pipeline and system design | Message review and trade questions | `pipeline.py`, `research.py`, `trades.py` |
+| Jarvis Steven J | Analysis engine and API | Fact checks and request limits | `quote_check.py`, `checklist.py`, `limits.py` |
+| Rohithkumar K | Review screens and reply delivery | Client link and answer page | `links.py`, `AnswerPage.jsx` |
+| Sudharsan S | Design, research and evaluation | Inbox, Saved and user feedback | `AnswerStack.jsx`, `Saved.jsx` |
+
+The roles are the Round 1 plan. The code in this repository was built by the team leader with an AI coding
+assistant.
 
 ## Licence
 
