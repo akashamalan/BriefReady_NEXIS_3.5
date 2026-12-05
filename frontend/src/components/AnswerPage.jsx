@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import wordmark from '@/assets/briefready-wordmark.svg'
 import { AnsweredCard } from '@/components/AnswerStack'
+import Background from '@/components/Background'
 import { Mark, Option } from '@/components/AnswerChoices'
 import { sketchFor } from '@/lib/sketches'
 import { answerPairs, answersMessage, linkKey, readAnswerLink } from '@/lib/answerLink'
@@ -109,9 +110,10 @@ function QuestionCard({ index, total, question, answer, business, missing, onCha
 }
 
 function Shell({ children }) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <>
-      <div className="answer-plain" aria-hidden="true" />
+      <Background color1="#3D4FCF" color2="#B8D3FA" speed={still ? 0 : 0.6} />
       <main className="answer-page">{children}</main>
     </>
   )

@@ -193,6 +193,8 @@ export default function HeroGeometric({
             className={cn("relative w-full min-h-screen overflow-hidden bg-white", className)}
             style={{
                 containerType: "size",
+                // Shows while the shader loads, or on a phone that never draws it.
+                backgroundColor: color2,
                 ...style
             }}
             {...props}

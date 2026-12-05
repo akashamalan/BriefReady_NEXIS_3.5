@@ -1272,13 +1272,12 @@ a.send-primary { text-decoration: none; }
 .answer-written { margin: 14px 0 0; padding: 12px 14px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1.5px solid var(--message-line); border-radius: 12px; }
 .answer-written small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
 
-/* Client page: a plain background, the rule for each question, and skipping. */
-.answer-plain { position: fixed; inset: 0; z-index: -1; background: #f3f5f9; }
+/* Client page: the rule for each question, and skipping. */
 .answer-rule { display: inline-block; margin-right: 6px; padding: 3px 9px; font-weight: 600; color: var(--ink); background: #eef1f6; border-radius: 6px; }
 .answer-skip { display: block; margin-top: 12px; padding: 0; font-size: 13px; font-weight: 500; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .answer-card.is-missing { box-shadow: inset 0 0 0 1.5px var(--danger); }
 .answer-error.is-left { margin-top: 8px; text-align: left; }
-.answer-sent-title { margin: 28px 4px 12px; font-size: 18px; }
+.answer-sent-title { width: fit-content; margin: 28px 0 12px; padding: 5px 12px; background: #fff; border-radius: 8px; font-size: 18px; }
 .answer-list.is-sent .answer-chip:disabled, .answer-list.is-sent .answer-picture:disabled { cursor: default; transform: none; }
 .answer-list.is-sent .answer-chip:not(.is-picked), .answer-list.is-sent .answer-picture:not(.is-picked) { opacity: 0.55; }
 .answer-list.is-sent { padding-bottom: 32px; }
