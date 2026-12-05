@@ -1281,3 +1281,11 @@ a.send-primary { text-decoration: none; }
 .answer-list.is-sent .answer-chip:disabled, .answer-list.is-sent .answer-picture:disabled { cursor: default; transform: none; }
 .answer-list.is-sent .answer-chip:not(.is-picked), .answer-list.is-sent .answer-picture:not(.is-picked) { opacity: 0.55; }
 .answer-list.is-sent { padding-bottom: 32px; }
+
+/* The designer's own notes, and editing a saved review. */
+.own-note { display: grid; gap: 4px; margin: 14px 0 0; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--ink-soft); background: #fffbe0; border-radius: 10px; }
+.own-note textarea { width: 100%; padding: 8px 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); resize: vertical; background: #fff; border: 1px solid var(--field-line); border-radius: 8px; }
+.own-note span { font-size: 14px; font-weight: 400; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.saved-edit { display: grid; gap: 10px; margin-top: 10px; }
+.saved-edit label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.saved-edit input, .saved-edit textarea { width: 100%; padding: 8px 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); resize: vertical; border: 1px solid var(--field-line); border-radius: 8px; }

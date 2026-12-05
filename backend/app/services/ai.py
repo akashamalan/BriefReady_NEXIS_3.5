@@ -122,7 +122,11 @@ def read_reply(content):
     business_type = data.get("business_type")
     if business_type not in config.BUSINESS_TYPES:
         business_type = "other"
-    return {"business_type": business_type, "items": data["items"]}
+    result = {"business_type": business_type, "items": data["items"]}
+    trade = data.get("trade")
+    if isinstance(trade, str) and trade.strip():
+        result["trade"] = trade.strip()[:60]
+    return result
 
 
 def analyse(text, context=""):
@@ -278,18 +282,18 @@ def read_looks(raw):
     return looks[:4]
 
 
-def ask_question_writer(client, text, context, questions):
+def ask_question_writer(client, text, context, questions, notes=""):
     reply = create(
         client,
         model=config.AI_MODEL,
-        messages=build_question_messages(text, context, questions),
+        messages=build_question_messages(text, context, questions, notes),
         response_format={"type": "json_object"},
         temperature=0.2,
     )
     return reply.choices[0].message.content
 
 
-def write_questions(text, context, questions):
+def write_questions(text, context, questions, notes=""):
     """Plain, personal wording for the questions, plus a short note on the business.
 
     Returns None when the AI cannot help; the review then keeps the stock questions.
@@ -297,7 +301,7 @@ def write_questions(text, context, questions):
     if not questions and not context:
         return None
     try:
-        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions))
+        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions, notes))
         return read_question_reply(reply, len(questions))
     except (AIUnavailable, BadReply, GroqError) as error:
         log.warning("Question rewrite skipped: %s", type(error).__name__)

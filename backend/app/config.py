@@ -14,6 +14,7 @@ INBOX_DB = Path(os.getenv("INBOX_DB", str(APP_DIR.parent / "storage" / "inbox.db
 
 AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
 AI_TIMEOUT_SECONDS = 30
+SEARCH_MODEL = os.getenv("SEARCH_MODEL", "openai/gpt-oss-20b")
 AI_ATTEMPTS = 2
 VISION_MODEL = os.getenv("VISION_MODEL", "qwen/qwen3.8-27b")
 

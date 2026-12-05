@@ -68,7 +68,7 @@ function Item({ item, onRemove }) {
       <div>
         <strong>{item.business || 'Your client'} answered</strong>
         <p>{answered} of {item.answers.length} questions answered</p>
-        <AnswerStack entry={item} />
+        <AnswerStack entry={item} editable />
         <div className="inbox-actions">
           <button type="button" onClick={() => copy(answersText(item))}>{copied ? 'Copied' : 'Copy answers'}</button>
           <button type="button" onClick={() => onRemove(item.id)}>Remove</button>

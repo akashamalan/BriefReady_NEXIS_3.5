@@ -60,7 +60,7 @@ const PROMISES = [
   },
   {
     title: 'Read only to review',
-    text: 'Text, screenshots and PDFs go to Groq to be read. If Groq is busy, to Google Gemini or OpenRouter, whose free services may keep and use them.',
+    text: 'Text, screenshots and PDFs go to Groq to be read. If Groq is busy, to Google Gemini or OpenRouter, whose free services may keep and use them. The kind of business, such as “aquarium shop”, is searched on the web.',
     icon: <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />,
   },
   {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AnswerStack from '@/components/AnswerStack'
-import { deleteSaved, readInbox, readSaved } from '@/lib/api'
+import { deleteSaved, readInbox, readSaved, saveReview } from '@/lib/api'
 import { inboxId, privateLink } from '@/lib/inbox'
 import { newSaved, SAVED_CHANGE, seenSaved } from '@/lib/savedNotice'
 import { holdPageScroll } from '@/lib/smoothScroll'
@@ -21,7 +21,55 @@ function useCopy() {
   return { copy, label }
 }
 
-function Review({ review, onDelete }) {
+function EditReview({ review, onDone, onCancel }) {
+  const [business, setBusiness] = useState(review.business)
+  const [brief, setBrief] = useState(review.brief)
+  const [questions, setQuestions] = useState(review.questions.join('\n'))
+  const [status, setStatus] = useState('')
+
+  async function save(event) {
+    event.preventDefault()
+    setStatus('saving')
+    try {
+      await saveReview({
+        inbox: inboxId(),
+        id: review.id,
+        business: business.trim(),
+        message: review.message,
+        brief,
+        questions: questions.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 20),
+      })
+      onDone()
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  return (
+    <form className="saved-edit" onSubmit={save}>
+      <label>
+        Name
+        <input value={business} maxLength={120} onChange={(event) => setBusiness(event.target.value)} />
+      </label>
+      <label>
+        Brief
+        <textarea rows={10} maxLength={20000} value={brief} onChange={(event) => setBrief(event.target.value)} />
+      </label>
+      <label>
+        Questions, one on each line (up to 20)
+        <textarea rows={8} value={questions} onChange={(event) => setQuestions(event.target.value)} />
+      </label>
+      {status === 'failed' && <p className="answer-error" role="alert">Could not save. Check your internet and try again.</p>}
+      <div className="inbox-actions">
+        <button type="submit" disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : 'Save changes'}</button>
+        <button type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  )
+}
+
+function Review({ review, onDelete, onChanged }) {
+  const [editing, setEditing] = useState(false)
   const [open, setOpen] = useState(false)
   const { copy, label } = useCopy()
   return (
@@ -30,12 +78,24 @@ function Review({ review, onDelete }) {
       <div>
         <strong>{review.business || review.message.slice(0, 40) || 'Review'}</strong>
         <p>{review.questions.length} questions</p>
+        {editing ? (
+          <EditReview
+            review={review}
+            onCancel={() => setEditing(false)}
+            onDone={() => {
+              setEditing(false)
+              onChanged()
+            }}
+          />
+        ) : (
         <div className="inbox-actions">
           <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>{open ? 'Hide' : 'Show'}</button>
           <button type="button" onClick={() => copy(review.brief, 'brief')}>{label('brief', 'Copy brief')}</button>
+          <button type="button" onClick={() => setEditing(true)}>Edit</button>
           <button type="button" onClick={() => onDelete(review.id)}>Delete</button>
         </div>
-        {open && <pre className="saved-brief">{review.brief}</pre>}
+        )}
+        {open && !editing && <pre className="saved-brief">{review.brief}</pre>}
       </div>
       <time>{new Date(review.updated * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time>
     </li>
@@ -152,7 +212,7 @@ export default function Saved() {
                     {answers.map((entry) => (
                       <li key={entry.id} className="saved-answer">
                         <strong>{entry.business || 'Your client'}</strong>
-                        <AnswerStack entry={entry} />
+                        <AnswerStack entry={entry} editable />
                       </li>
                     ))}
                   </ul>
@@ -167,7 +227,7 @@ export default function Saved() {
               )}
               {reviews?.length > 0 && (
                 <ul className="inbox-list">
-                  {reviews.map((review) => <Review key={review.id} review={review} onDelete={remove} />)}
+                  {reviews.map((review) => <Review key={review.id} review={review} onDelete={remove} onChanged={load} />)}
                 </ul>
               )}
             </aside>

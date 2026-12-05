@@ -97,3 +97,12 @@ export async function readLink(code) {
   if (!response.ok) throw new Error(`Link error ${response.status}`)
   return (await response.json()).data
 }
+
+export async function saveNotes(inbox, entryId, notes) {
+  const response = await fetch(`${API_URL}/inbox/${encodeURIComponent(inbox)}/${encodeURIComponent(entryId)}/notes`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notes }),
+  })
+  if (!response.ok) throw new Error(`Notes error ${response.status}`)
+}

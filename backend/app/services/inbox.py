@@ -33,6 +33,7 @@ def connect():
         " id text primary key, inbox text not null, business text, answers text not null, created real not null)"
     )
     db.execute("create index if not exists answers_inbox on answers (inbox, created)")
+    db.execute("create table if not exists answer_notes (entry text primary key, notes text not null)")
     return db
 
 
@@ -79,10 +80,28 @@ def read_inbox(secret, since=0.0):
         return read_from_mongo(database.answers, inbox, since)
     with connect() as db:
         rows = db.execute(
-            "select id, business, answers, created from answers where inbox = ? and created > ? order by created desc",
+            "select id, business, answers, created, notes from answers left join answer_notes on entry = id"
+            " where inbox = ? and created > ? order by created desc",
             (inbox, since),
         ).fetchall()
-    return [{"id": r[0], "business": r[1] or "", "answers": json.loads(r[2]), "created": r[3]} for r in rows]
+    return [
+        {"id": r[0], "business": r[1] or "", "answers": json.loads(r[2]), "created": r[3], "notes": json.loads(r[4] or "[]")}
+        for r in rows
+    ]
+
+
+def save_notes(secret, entry_id, notes):
+    """The designer's notes beside a client's answers. The answers themselves never change."""
+    check_inbox(secret)
+    inbox = drop_id(secret)
+    database = get_database()
+    if database is not None:
+        return database.answers.update_one({"_id": entry_id, "inbox": inbox}, {"$set": {"notes": notes}}).matched_count > 0
+    with connect() as db:
+        if not db.execute("select 1 from answers where id = ? and inbox = ?", (entry_id, inbox)).fetchone():
+            return False
+        db.execute("insert or replace into answer_notes values (?, ?)", (entry_id, json.dumps(notes)))
+    return True
 
 
 def save_to_mongo(collection, inbox, entry):
@@ -100,4 +119,4 @@ def read_from_mongo(collection, inbox, since):
     # MongoDB clears old entries on its own, but not at once, so filter by age too.
     newer_than = max(since, time.time() - KEEP_SECONDS)
     rows = collection.find({"inbox": inbox, "created": {"$gt": newer_than}}).sort("created", -1)
-    return [{"id": r["_id"], "business": r.get("business") or "", "answers": r["answers"], "created": r["created"]} for r in rows]
+    return [{"id": r["_id"], "business": r.get("business") or "", "answers": r["answers"], "created": r["created"], "notes": r.get("notes") or []} for r in rows]

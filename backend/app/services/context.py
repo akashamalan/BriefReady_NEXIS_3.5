@@ -1,6 +1,6 @@
 import re
 
-CONTEXT_TAGS = re.compile(r"</?(business_context|client_message|draft_questions)>", re.IGNORECASE)
+CONTEXT_TAGS = re.compile(r"</?(business_context|client_message|draft_questions|web_notes)>", re.IGNORECASE)
 
 
 def safe(text):

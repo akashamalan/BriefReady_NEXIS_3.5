@@ -135,7 +135,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-167 automated tests. They use stand-ins for the AI services, so they spend no quota.
+172 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend

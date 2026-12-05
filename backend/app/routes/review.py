@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData, NotesRequest
 from app.services import inbox as inbox_store
 from app.services import links as link_store
 from app.services import saved as saved_store
@@ -167,3 +167,16 @@ def open_link(code: str) -> LinkData | JSONResponse:
     if data is None:
         return error_reply(404, "This link has expired.")
     return LinkData(data=data)
+
+
+@router.put("/inbox/{inbox}/{entry_id}/notes", response_model=None, dependencies=[Depends(limit("save"))])
+def put_notes(inbox: str, entry_id: str, request: NotesRequest) -> dict[str, bool] | JSONResponse:
+    try:
+        if not inbox_store.save_notes(inbox, entry_id, request.notes):
+            return error_reply(404, "These answers are no longer saved.")
+        return {"saved": True}
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Saving notes failed")
+        return error_reply(500, UNEXPECTED_ERROR)

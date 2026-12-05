@@ -1,8 +1,10 @@
 // A client's answers for the designer: a small stack of what they tapped, and "View" for the full page.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Mark, Option } from '@/components/AnswerChoices'
 import Wireframe from '@/components/Wireframe'
+import { readInbox, saveNotes } from '@/lib/api'
+import { inboxId } from '@/lib/inbox'
 import { sketchFor } from '@/lib/sketches'
 
 function drawings(item) {
@@ -45,7 +47,7 @@ function Preview({ entry }) {
   )
 }
 
-export function AnsweredCard({ item, index, total, business }) {
+export function AnsweredCard({ item, index, total, business, children }) {
   const { sketches, visual } = drawings(item)
   const options = item.options ?? []
   const picked = item.picked ?? []
@@ -85,24 +87,81 @@ export function AnsweredCard({ item, index, total, business }) {
           {text}
         </p>
       )}
+      {children}
     </li>
   )
 }
 
-function AnswerView({ entry, onClose }) {
+// The designer's own notes, one per question. The client's answers are never changed.
+function useNotes(entry, editable) {
+  const [notes, setNotes] = useState(() => entry.answers.map((_, i) => entry.notes?.[i] ?? ''))
+  const [status, setStatus] = useState('')
+  const changed = useRef(false)
+  const latest = useRef(notes)
+
+  // The inbox keeps an older copy in this browser, so ask the server for the newest notes.
+  useEffect(() => {
+    if (!editable) return
+    readInbox(inboxId())
+      .then((entries) => {
+        const found = entries.find((each) => each.id === entry.id)
+        if (!found || changed.current) return
+        latest.current = entry.answers.map((_, i) => found.notes?.[i] ?? '')
+        setNotes(latest.current)
+      })
+      .catch(() => {})
+  }, [entry, editable])
+
+  const change = (index, value) => {
+    changed.current = true
+    latest.current = latest.current.map((note, i) => (i === index ? value : note))
+    setNotes(latest.current)
+    setStatus('')
+  }
+
+  const save = useCallback(() => {
+    if (!changed.current) return
+    changed.current = false
+    setStatus('Saving…')
+    saveNotes(inboxId(), entry.id, latest.current)
+      .then(() => setStatus('Notes saved'))
+      .catch(() => {
+        changed.current = true
+        setStatus('Could not save your notes. Check your internet.')
+      })
+  }, [entry.id])
+
+  // Also save a moment after typing stops, in case the box never loses focus.
+  useEffect(() => {
+    const timer = setTimeout(save, 1200)
+    return () => clearTimeout(timer)
+  }, [notes, save])
+
+  return { notes, status, change, save }
+}
+
+function AnswerView({ entry, editable, onClose }) {
   const closeRef = useRef(null)
+  const { notes, status, change, save } = useNotes(entry, editable)
+  const close = useCallback(() => {
+    save()
+    onClose()
+  }, [save, onClose])
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  useEffect(() => {
     // Capture, so Escape closes only this page and not the drawer under it.
     const onKey = (event) => {
       if (event.key !== 'Escape') return
       event.stopPropagation()
-      onClose()
+      close()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [close])
 
   return createPortal(
     <div className="answer-view" role="dialog" aria-modal="true" aria-label="Client’s answers" data-lenis-prevent>
@@ -111,12 +170,27 @@ function AnswerView({ entry, onClose }) {
           <div>
             <h2>{entry.business || 'Your client'}</h2>
             <p>Exactly what they chose and wrote.</p>
+            <p role="status">{status}</p>
           </div>
-          <button ref={closeRef} type="button" className="send-quiet" onClick={onClose}>Close</button>
+          <button ref={closeRef} type="button" className="send-quiet" onClick={close}>Close</button>
         </header>
         <ol className="answer-list">
           {entry.answers.map((item, i) => (
-            <AnsweredCard key={i} item={item} index={i} total={entry.answers.length} business={entry.business} />
+            <AnsweredCard key={i} item={item} index={i} total={entry.answers.length} business={entry.business}>
+              {editable ? (
+                <label className="own-note">
+                  Your note
+                  <textarea rows={2} maxLength={500} value={notes[i]} placeholder="Only you see this" onChange={(event) => change(i, event.target.value)} onBlur={save} />
+                </label>
+              ) : (
+                notes[i] && (
+                  <p className="own-note">
+                    Your note
+                    <span>{notes[i]}</span>
+                  </p>
+                )
+              )}
+            </AnsweredCard>
           ))}
         </ol>
       </div>
@@ -125,8 +199,9 @@ function AnswerView({ entry, onClose }) {
   )
 }
 
-export default function AnswerStack({ entry }) {
+export default function AnswerStack({ entry, editable = false }) {
   const [open, setOpen] = useState(false)
+  const hide = useCallback(() => setOpen(false), [])
   const answered = entry.answers.filter((item) => item.answer).length
   return (
     <div className="answer-stack">
@@ -139,7 +214,7 @@ export default function AnswerStack({ entry }) {
           </span>
         </span>
       </button>
-      {open && <AnswerView entry={entry} onClose={() => setOpen(false)} />}
+      {open && <AnswerView entry={entry} editable={editable} onClose={hide} />}
     </div>
   )
 }

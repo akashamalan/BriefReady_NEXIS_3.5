@@ -156,6 +156,7 @@ class InboxEntry(BaseModel):
     business: str
     answers: list[AnswerItem]
     created: float
+    notes: list[str] = Field(default_factory=list)  # the designer's own, one per question
 
 
 class InboxResponse(BaseModel):
@@ -190,3 +191,7 @@ class LinkData(BaseModel):
 
 class LinkCode(BaseModel):
     code: str
+
+
+class NotesRequest(BaseModel):
+    notes: list[Annotated[str, StringConstraints(max_length=500)]] = Field(..., max_length=20)

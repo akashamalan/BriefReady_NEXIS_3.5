@@ -4,6 +4,8 @@ from app.services import brief, checklist, vague_words
 from app.services.ai import analyse, write_questions
 from app.services.context import describe_context
 from app.services.quote_check import check_quotes
+from app.services.research import research_trade
+from app.services.trades import find_trade
 from app.services.website import read_website
 
 
@@ -64,10 +66,12 @@ def apply_looks(questions, looks):
 MAX_QUESTIONS = 20  # what a client link and the inbox accept
 
 
-def add_trade_questions(questions, extra, trade):
+def add_trade_questions(questions, extra, trade, searched=False):
     """Put the questions about this kind of business first, so the client sees them first."""
     asked = {question["text"].lower() for question in questions}
     reason = f"Asked because of your trade: {trade}." if trade else "Helps us understand the business."
+    if searched:
+        reason = f"{reason} Looked up online."
     added = [
         {
             "text": item["text"],
@@ -110,13 +114,25 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
         "deliverables": brief.list_deliverables(items),
         "questions": checklist.pick_questions(open_ids, business_type),
     }
-    written = write_questions(text, context, result["questions"])
+    # Only the kind of business is searched. Never the message or the business name.
+    trade = analysis.get("trade", "")
+    if business and business.name and business.name.lower() in trade.lower():
+        trade = business.category
+    trade = trade or (business.category if business else "")
+    notes = research_trade(trade)
+    written = write_questions(text, context, result["questions"], **({"notes": notes} if notes else {}))
     result["questions"] = apply_wording(result["questions"], written)
     result["about"] = written["about"] if written else ""
     result["insight"] = written.get("insight") if written else None
     result["business_name"] = (business.name if business else "") or (written.get("name", "") if written else "")
     result["questions"] = apply_choices(result["questions"], written.get("choices", []) if written else [])
     result["questions"] = apply_looks(result["questions"], written.get("looks", []) if written else [])
-    if written:
-        result["questions"] = add_trade_questions(result["questions"], written.get("trade_questions", []), written.get("trade", ""))
+    extra = written.get("trade_questions", []) if written else []
+    name = written.get("trade", "") if written else ""
+    searched = bool(notes and extra)
+    if not extra:
+        # The AI gave none, for example because it is busy: use the built-in list.
+        known = " ".join([text, trade, f"{business.name} {business.category}" if business else ""])
+        name, extra = find_trade(known)
+    result["questions"] = add_trade_questions(result["questions"], extra, name or trade, searched)
     return ReviewResponse.model_validate(result)

@@ -26,3 +26,4 @@ def no_network_extras(monkeypatch):
 
     monkeypatch.setattr(pipeline, "read_website", lambda url: "")
     monkeypatch.setattr(pipeline, "write_questions", lambda text, context, questions: None)
+    monkeypatch.setattr(pipeline, "research_trade", lambda trade: "")

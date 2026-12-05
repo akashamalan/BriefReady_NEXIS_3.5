@@ -1,0 +1,1904 @@
+[
+ {
+  "trade": "tailoring shop",
+  "words": [
+   "tailor",
+   "tailoring",
+   "stitching",
+   "boutique",
+   "blouse"
+  ],
+  "questions": [
+   {
+    "text": "What do you stitch most?",
+    "options": [
+     "Blouses",
+     "Salwar suits",
+     "Wedding wear",
+     "Uniforms",
+     "Alterations"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should customers give measurements?",
+    "options": [
+     "Visit the shop",
+     "Home visit",
+     "Send a sample piece"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should the site show your past designs?",
+    "options": [
+     "Photo gallery",
+     "A few best pieces",
+     "No photos"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "catering service",
+  "words": [
+   "catering",
+   "caterer"
+  ],
+  "questions": [
+   {
+    "text": "What events do you cater for?",
+    "options": [
+     "Weddings",
+     "Birthdays",
+     "Office meals",
+     "Temple functions"
+    ],
+    "multi": true
+   },
+   {
+    "text": "What food do you serve?",
+    "options": [
+     "Vegetarian",
+     "Non-vegetarian",
+     "Sweets and snacks",
+     "Live counters"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should people ask for a price?",
+    "options": [
+     "Menu with plate rates",
+     "Quote form",
+     "Call us"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "bakery",
+  "words": [
+   "bakery",
+   "baker",
+   "cakes",
+   "cake shop"
+  ],
+  "questions": [
+   {
+    "text": "What do you bake?",
+    "options": [
+     "Birthday cakes",
+     "Wedding cakes",
+     "Bread and buns",
+     "Cookies",
+     "Snacks"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Can people order custom cakes online?",
+    "options": [
+     "Order form with photo",
+     "WhatsApp order",
+     "In the shop only"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you deliver?",
+    "options": [
+     "Home delivery",
+     "Pickup only",
+     "Both"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "sweet shop",
+  "words": [
+   "sweets",
+   "sweet shop",
+   "mithai",
+   "snacks shop"
+  ],
+  "questions": [
+   {
+    "text": "Which items sell the most?",
+    "options": [
+     "Milk sweets",
+     "Dry fruit sweets",
+     "Savouries",
+     "Festival boxes"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you take bulk or festival orders?",
+    "options": [
+     "Yes, with an order form",
+     "Yes, by phone",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you ship outside your town?",
+    "options": [
+     "All India",
+     "Nearby only",
+     "No shipping"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "grocery shop",
+  "words": [
+   "grocery",
+   "supermarket",
+   "provision",
+   "kirana"
+  ],
+  "questions": [
+   {
+    "text": "How should customers order?",
+    "options": [
+     "Online cart",
+     "WhatsApp list",
+     "Visit the shop"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should the site list?",
+    "options": [
+     "Offers",
+     "Product groups",
+     "Brands",
+     "Home delivery areas"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you deliver to homes?",
+    "options": [
+     "Free above an amount",
+     "With a charge",
+     "No delivery"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "car wash",
+  "words": [
+   "car wash",
+   "car detailing",
+   "detailing"
+  ],
+  "questions": [
+   {
+    "text": "Which services do you offer?",
+    "options": [
+     "Exterior wash",
+     "Interior cleaning",
+     "Polish and coating",
+     "Pickup and drop"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should customers book a time slot?",
+    "options": [
+     "Book online",
+     "Call or WhatsApp",
+     "Just walk in"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you offer monthly plans?",
+    "options": [
+     "Yes, show prices",
+     "Yes, ask us",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "car repair garage",
+  "words": [
+   "car repair",
+   "garage",
+   "mechanic",
+   "car service"
+  ],
+  "questions": [
+   {
+    "text": "What work do you do?",
+    "options": [
+     "General service",
+     "Engine repair",
+     "Body and paint",
+     "AC repair",
+     "Towing"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Which vehicles do you take?",
+    "options": [
+     "All brands",
+     "Selected brands",
+     "Luxury cars"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should people reach you in a breakdown?",
+    "options": [
+     "Call button",
+     "WhatsApp location",
+     "Booking form"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "bike repair shop",
+  "words": [
+   "bike repair",
+   "two wheeler",
+   "cycle shop",
+   "bicycle"
+  ],
+  "questions": [
+   {
+    "text": "Which bikes do you service?",
+    "options": [
+     "Motorcycles",
+     "Scooters",
+     "Bicycles",
+     "Electric bikes"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you pick up and drop vehicles?",
+    "options": [
+     "Yes, free",
+     "Yes, with a charge",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you sell spare parts?",
+    "options": [
+     "Yes, list them",
+     "Yes, ask in shop",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "driving school",
+  "words": [
+   "driving school",
+   "driving class",
+   "driving lessons"
+  ],
+  "questions": [
+   {
+    "text": "Which training do you give?",
+    "options": [
+     "Car",
+     "Two wheeler",
+     "Heavy vehicle",
+     "Refresher classes"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you help with the licence process?",
+    "options": [
+     "Learner licence",
+     "Full licence",
+     "Training only"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should students join?",
+    "options": [
+     "Form on site",
+     "Call",
+     "Visit the office"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "printing press",
+  "words": [
+   "printing",
+   "print shop",
+   "printers",
+   "flex"
+  ],
+  "questions": [
+   {
+    "text": "What do you print most?",
+    "options": [
+     "Visiting cards",
+     "Wedding invitations",
+     "Banners",
+     "Books and bills"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should customers send designs?",
+    "options": [
+     "Upload on site",
+     "WhatsApp",
+     "We design for them"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should prices be shown?",
+    "options": [
+     "Show starting prices",
+     "Quote only",
+     "No prices"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "event decorator",
+  "words": [
+   "decorator",
+   "decoration",
+   "event planner",
+   "wedding planner",
+   "event management"
+  ],
+  "questions": [
+   {
+    "text": "Which events do you handle?",
+    "options": [
+     "Weddings",
+     "Birthdays",
+     "Corporate",
+     "House functions"
+    ],
+    "multi": true
+   },
+   {
+    "text": "What do you arrange?",
+    "options": [
+     "Stage decor",
+     "Lighting",
+     "Flowers",
+     "Seating",
+     "Full planning"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should past work be shown?",
+    "options": [
+     "Photos by event type",
+     "Videos",
+     "A few highlights"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "photography studio",
+  "words": [
+   "photography",
+   "photographer",
+   "photo studio",
+   "videography"
+  ],
+  "questions": [
+   {
+    "text": "What do you shoot?",
+    "options": [
+     "Weddings",
+     "Baby and family",
+     "Products",
+     "Events",
+     "Passport photos"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should clients see packages?",
+    "options": [
+     "Packages with prices",
+     "Custom quote",
+     "Not on the site"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How do clients get their photos?",
+    "options": [
+     "Online gallery",
+     "Albums",
+     "Pen drive"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "tattoo studio",
+  "words": [
+   "tattoo",
+   "piercing"
+  ],
+  "questions": [
+   {
+    "text": "Which tattoo styles do you do?",
+    "options": [
+     "Fine line",
+     "Realism",
+     "Traditional",
+     "Lettering",
+     "Cover-ups"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How do people book?",
+    "options": [
+     "Book with a deposit",
+     "Message first",
+     "Walk in"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should age rules and aftercare be on the site?",
+    "options": [
+     "Both",
+     "Aftercare only",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "pet shop",
+  "words": [
+   "pet shop",
+   "pet store",
+   "pet supplies",
+   "aquarium",
+   "fish tank"
+  ],
+  "questions": [
+   {
+    "text": "What do you sell?",
+    "options": [
+     "Pets",
+     "Fish and tanks",
+     "Food",
+     "Accessories"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you offer services too?",
+    "options": [
+     "Grooming",
+     "Tank cleaning",
+     "Boarding",
+     "No services"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should stock be shown on the site?",
+    "options": [
+     "Updated list",
+     "Photos only",
+     "Ask us"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "pet grooming",
+  "words": [
+   "grooming",
+   "pet care",
+   "dog boarding"
+  ],
+  "questions": [
+   {
+    "text": "Which pets do you handle?",
+    "options": [
+     "Dogs",
+     "Cats",
+     "Birds",
+     "Small animals"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Where is the service?",
+    "options": [
+     "At your centre",
+     "At the customer's home",
+     "Both"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should people book online?",
+    "options": [
+     "Book a slot",
+     "Call or WhatsApp",
+     "Walk in"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "veterinary clinic",
+  "words": [
+   "veterinary",
+   "vet clinic",
+   "animal hospital"
+  ],
+  "questions": [
+   {
+    "text": "Which animals do you treat?",
+    "options": [
+     "Pets",
+     "Farm animals",
+     "Birds",
+     "All"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you handle emergencies?",
+    "options": [
+     "Day and night",
+     "Clinic hours only",
+     "By phone first"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should be easy to find?",
+    "options": [
+     "Vaccination schedule",
+     "Doctor timings",
+     "Emergency number"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "dairy farm",
+  "words": [
+   "dairy",
+   "milk",
+   "paneer",
+   "ghee"
+  ],
+  "questions": [
+   {
+    "text": "What do you supply?",
+    "options": [
+     "Milk",
+     "Curd",
+     "Paneer",
+     "Ghee",
+     "Sweets"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you offer milk subscriptions?",
+    "options": [
+     "Daily delivery",
+     "Alternate days",
+     "No subscription"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Who buys from you?",
+    "options": [
+     "Homes",
+     "Shops",
+     "Hotels"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "farm produce seller",
+  "words": [
+   "farm",
+   "farmer",
+   "organic",
+   "vegetables",
+   "fruits",
+   "nursery",
+   "plants"
+  ],
+  "questions": [
+   {
+    "text": "What do you sell?",
+    "options": [
+     "Vegetables",
+     "Fruits",
+     "Grains",
+     "Plants and seeds"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How do people order?",
+    "options": [
+     "Weekly box",
+     "WhatsApp order",
+     "Farm visit"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should the site explain how you grow?",
+    "options": [
+     "Farm story and photos",
+     "Certificates",
+     "Not needed"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "dance or music class",
+  "words": [
+   "dance",
+   "music class",
+   "bharatanatyam",
+   "singing",
+   "veena",
+   "guitar",
+   "piano"
+  ],
+  "questions": [
+   {
+    "text": "Who do you teach?",
+    "options": [
+     "Children",
+     "Adults",
+     "Beginners",
+     "Advanced students"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How are classes held?",
+    "options": [
+     "At your centre",
+     "Online",
+     "Home visits"
+    ],
+    "multi": true
+   },
+   {
+    "text": "What should the site show?",
+    "options": [
+     "Class timings",
+     "Fees",
+     "Performance videos",
+     "Admission form"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "coaching centre",
+  "words": [
+   "coaching",
+   "tuition",
+   "classes",
+   "academy",
+   "exam training"
+  ],
+  "questions": [
+   {
+    "text": "Which classes do you coach?",
+    "options": [
+     "School subjects",
+     "Entrance exams",
+     "Government exams",
+     "Spoken English"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should results be shown?",
+    "options": [
+     "Toppers with permission",
+     "Pass numbers",
+     "No results"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should students enquire?",
+    "options": [
+     "Admission form",
+     "Call",
+     "Demo class booking"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "play school",
+  "words": [
+   "play school",
+   "daycare",
+   "creche",
+   "preschool",
+   "kindergarten"
+  ],
+  "questions": [
+   {
+    "text": "Which ages do you take?",
+    "options": [
+     "Below 3 years",
+     "3 to 5 years",
+     "After-school care"
+    ],
+    "multi": true
+   },
+   {
+    "text": "What do parents need to see?",
+    "options": [
+     "Safety measures",
+     "Daily routine",
+     "Fees",
+     "Photos"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should admissions start?",
+    "options": [
+     "Visit booking",
+     "Enquiry form",
+     "Call"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "law firm",
+  "words": [
+   "advocate",
+   "lawyer",
+   "law firm",
+   "legal"
+  ],
+  "questions": [
+   {
+    "text": "Which matters do you handle?",
+    "options": [
+     "Family",
+     "Property",
+     "Criminal",
+     "Business",
+     "Documents"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should clients first contact you?",
+    "options": [
+     "Book a meeting",
+     "Call",
+     "Message form"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should the site show about you?",
+    "options": [
+     "Experience",
+     "Courts practised in",
+     "Articles",
+     "Contact only"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "accounting firm",
+  "words": [
+   "auditor",
+   "accountant",
+   "chartered",
+   "tax",
+   "gst"
+  ],
+  "questions": [
+   {
+    "text": "Which services do you offer?",
+    "options": [
+     "Income tax",
+     "GST filing",
+     "Audit",
+     "Company registration"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Who are your clients?",
+    "options": [
+     "Individuals",
+     "Small businesses",
+     "Companies"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should clients upload documents on the site?",
+    "options": [
+     "Secure upload",
+     "By email",
+     "In person"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "packers and movers",
+  "words": [
+   "packers",
+   "movers",
+   "shifting",
+   "relocation"
+  ],
+  "questions": [
+   {
+    "text": "What do you move?",
+    "options": [
+     "Home goods",
+     "Office",
+     "Vehicles",
+     "Storage"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Where do you operate?",
+    "options": [
+     "Within the city",
+     "Across India",
+     "Abroad"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should people get a quote?",
+    "options": [
+     "Quote form",
+     "Call",
+     "Home survey booking"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "courier or transport",
+  "words": [
+   "transport",
+   "courier",
+   "logistics",
+   "lorry",
+   "cargo"
+  ],
+  "questions": [
+   {
+    "text": "What do you carry?",
+    "options": [
+     "Parcels",
+     "Full lorry loads",
+     "Perishable goods"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should customers track shipments?",
+    "options": [
+     "Tracking on site",
+     "Call for status",
+     "Not needed"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Which routes should be listed?",
+    "options": [
+     "City",
+     "State",
+     "All India"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "travel agency",
+  "words": [
+   "travel",
+   "tour",
+   "tourism",
+   "pilgrimage"
+  ],
+  "questions": [
+   {
+    "text": "Which trips do you sell?",
+    "options": [
+     "Pilgrimage",
+     "Holiday packages",
+     "International",
+     "Car rental"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should packages be shown?",
+    "options": [
+     "With prices",
+     "Quote on request",
+     "Photos only"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How do customers book?",
+    "options": [
+     "Pay an advance online",
+     "Call",
+     "Visit office"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "taxi service",
+  "words": [
+   "taxi",
+   "cab",
+   "call taxi",
+   "car rental"
+  ],
+  "questions": [
+   {
+    "text": "What rides do you offer?",
+    "options": [
+     "Local trips",
+     "Airport",
+     "Outstation",
+     "Hourly rental"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should people book?",
+    "options": [
+     "Booking form",
+     "Call button",
+     "WhatsApp"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should fares be shown?",
+    "options": [
+     "Per km rates",
+     "Fixed package rates",
+     "Ask us"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "electrician or plumber",
+  "words": [
+   "electrician",
+   "plumber",
+   "plumbing",
+   "electrical",
+   "ac service",
+   "appliance repair"
+  ],
+  "questions": [
+   {
+    "text": "Which jobs do you take?",
+    "options": [
+     "Repairs",
+     "New installations",
+     "Yearly maintenance",
+     "Emergency calls"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Which areas do you cover?",
+    "options": [
+     "One locality",
+     "Whole city",
+     "Nearby towns"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should people book?",
+    "options": [
+     "Call button",
+     "WhatsApp with photo",
+     "Form"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "construction company",
+  "words": [
+   "construction",
+   "builder",
+   "civil contractor"
+  ],
+  "questions": [
+   {
+    "text": "What do you build?",
+    "options": [
+     "Houses",
+     "Commercial",
+     "Renovation",
+     "Interiors"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should past projects be shown?",
+    "options": [
+     "Photos and details",
+     "Names only",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How do clients start?",
+    "options": [
+     "Site visit request",
+     "Quote form",
+     "Call"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "interior designer",
+  "words": [
+   "interior",
+   "modular kitchen",
+   "furniture design"
+  ],
+  "questions": [
+   {
+    "text": "What spaces do you design?",
+    "options": [
+     "Homes",
+     "Kitchens",
+     "Offices",
+     "Shops"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should work be shown?",
+    "options": [
+     "Before and after",
+     "Project gallery",
+     "3D designs"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should prices be indicated?",
+    "options": [
+     "Starting prices",
+     "Cost calculator",
+     "Quote only"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "furniture shop",
+  "words": [
+   "furniture",
+   "carpenter",
+   "carpentry",
+   "wood work"
+  ],
+  "questions": [
+   {
+    "text": "What do you sell or make?",
+    "options": [
+     "Ready furniture",
+     "Custom work",
+     "Repairs",
+     "Office furniture"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should products have prices?",
+    "options": [
+     "Show prices",
+     "Ask for price",
+     "Only photos"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you deliver and fit?",
+    "options": [
+     "Delivery and fitting",
+     "Delivery only",
+     "Pickup"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "jewellery shop",
+  "words": [
+   "jewellery",
+   "jewelry",
+   "gold",
+   "silver"
+  ],
+  "questions": [
+   {
+    "text": "What do you sell?",
+    "options": [
+     "Gold",
+     "Silver",
+     "Diamond",
+     "Imitation"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should prices work?",
+    "options": [
+     "Show today's gold rate",
+     "Ask in shop",
+     "Online buying"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you offer savings schemes or custom orders?",
+    "options": [
+     "Savings scheme",
+     "Custom orders",
+     "Neither"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "textile or saree shop",
+  "words": [
+   "saree",
+   "textile",
+   "silks",
+   "garments",
+   "clothing",
+   "handloom",
+   "fashion"
+  ],
+  "questions": [
+   {
+    "text": "Which clothes do you sell?",
+    "options": [
+     "Sarees",
+     "Men's wear",
+     "Kids' wear",
+     "Wedding collection"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should people buy?",
+    "options": [
+     "Online cart",
+     "WhatsApp order",
+     "Visit the shop"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should new arrivals be shown?",
+    "options": [
+     "Updated often",
+     "Seasonal only",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "mobile shop",
+  "words": [
+   "mobile shop",
+   "mobile service",
+   "phone repair",
+   "computer service",
+   "laptop"
+  ],
+  "questions": [
+   {
+    "text": "What do you do?",
+    "options": [
+     "Sell phones",
+     "Repairs",
+     "Accessories",
+     "Computers"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should repair prices be shown?",
+    "options": [
+     "Price list",
+     "Quote after check",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you give a warranty on repairs?",
+    "options": [
+     "Yes, state it",
+     "Depends",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "optical shop",
+  "words": [
+   "optical",
+   "opticals",
+   "spectacles",
+   "eyewear"
+  ],
+  "questions": [
+   {
+    "text": "What do you offer?",
+    "options": [
+     "Frames",
+     "Lenses",
+     "Contact lenses",
+     "Eye testing"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should eye tests be booked online?",
+    "options": [
+     "Book a slot",
+     "Call",
+     "Walk in"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should frames be shown with prices?",
+    "options": [
+     "With prices",
+     "Without prices",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "pharmacy",
+  "words": [
+   "pharmacy",
+   "medical shop",
+   "medicals",
+   "chemist"
+  ],
+  "questions": [
+   {
+    "text": "How should customers order?",
+    "options": [
+     "Upload prescription",
+     "WhatsApp",
+     "In shop only"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Do you deliver medicines?",
+    "options": [
+     "Home delivery",
+     "Pickup only",
+     "Both"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should be easy to find?",
+    "options": [
+     "Opening hours",
+     "Phone number",
+     "Health products"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "diagnostic lab",
+  "words": [
+   "laboratory",
+   "diagnostic",
+   "scan centre",
+   "blood test"
+  ],
+  "questions": [
+   {
+    "text": "Which tests do you offer?",
+    "options": [
+     "Blood tests",
+     "Scans",
+     "Health packages",
+     "Home sample collection"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How do patients get reports?",
+    "options": [
+     "Download online",
+     "WhatsApp",
+     "Collect in person"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should test prices be shown?",
+    "options": [
+     "All prices",
+     "Packages only",
+     "Ask us"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "yoga centre",
+  "words": [
+   "yoga",
+   "meditation",
+   "wellness"
+  ],
+  "questions": [
+   {
+    "text": "Which classes do you run?",
+    "options": [
+     "Group classes",
+     "Personal sessions",
+     "Online",
+     "Special health batches"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How do people join?",
+    "options": [
+     "Trial class booking",
+     "Pay online",
+     "Visit"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should the site show?",
+    "options": [
+     "Timings",
+     "Fees",
+     "Trainer details",
+     "Photos"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "function hall",
+  "words": [
+   "function hall",
+   "marriage hall",
+   "mahal",
+   "banquet",
+   "convention"
+  ],
+  "questions": [
+   {
+    "text": "Which events is the hall used for?",
+    "options": [
+     "Weddings",
+     "Receptions",
+     "Meetings",
+     "Birthdays"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should free dates be shown?",
+    "options": [
+     "Availability calendar",
+     "Enquiry form",
+     "Call"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What do guests ask about?",
+    "options": [
+     "Capacity",
+     "Parking",
+     "Rooms",
+     "Catering"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "homestay or tour stay",
+  "words": [
+   "homestay",
+   "resort",
+   "guest house",
+   "lodge",
+   "farmstay"
+  ],
+  "questions": [
+   {
+    "text": "How do guests book?",
+    "options": [
+     "Book and pay online",
+     "Enquiry first",
+     "Booking sites"
+    ],
+    "multi": false
+   },
+   {
+    "text": "What should be shown per room?",
+    "options": [
+     "Photos",
+     "Price",
+     "Amenities",
+     "Availability"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should nearby places be listed?",
+    "options": [
+     "Yes, with a map",
+     "A short list",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "manufacturer",
+  "words": [
+   "manufacture",
+   "manufacturer",
+   "factory",
+   "industry",
+   "pumps",
+   "machinery"
+  ],
+  "questions": [
+   {
+    "text": "What should the product pages carry?",
+    "options": [
+     "Specifications",
+     "PDF catalogue",
+     "Photos",
+     "Enquiry button"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Who are your buyers?",
+    "options": [
+     "Dealers",
+     "Industries",
+     "Export customers",
+     "Public"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you need a dealer or service locator?",
+    "options": [
+     "Dealer list",
+     "Service request form",
+     "Neither"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "temple or trust",
+  "words": [
+   "temple",
+   "trust",
+   "church",
+   "mosque",
+   "religious"
+  ],
+  "questions": [
+   {
+    "text": "What should the site announce?",
+    "options": [
+     "Timings",
+     "Festivals",
+     "Special pujas or services",
+     "News"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should people donate online?",
+    "options": [
+     "Online donation",
+     "Bank details",
+     "Not on the site"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should visitors book anything?",
+    "options": [
+     "Sevas or services",
+     "Hall",
+     "Nothing"
+    ],
+    "multi": true
+   }
+  ]
+ },
+ {
+  "trade": "artist or craft maker",
+  "words": [
+   "artist",
+   "painting",
+   "handmade",
+   "craft",
+   "pottery",
+   "candle",
+   "soap"
+  ],
+  "questions": [
+   {
+    "text": "What do you make?",
+    "options": [
+     "Paintings",
+     "Home decor",
+     "Gifts",
+     "Personal care items"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How do people buy?",
+    "options": [
+     "Online cart",
+     "Message to order",
+     "Custom commissions"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should the site tell your making story?",
+    "options": [
+     "Yes, with photos",
+     "A short note",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "flower shop",
+  "words": [
+   "florist",
+   "flower",
+   "garland",
+   "bouquet"
+  ],
+  "questions": [
+   {
+    "text": "What do you supply?",
+    "options": [
+     "Bouquets",
+     "Garlands",
+     "Event flowers",
+     "Daily pooja flowers"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you deliver same day?",
+    "options": [
+     "Yes",
+     "Order a day before",
+     "Pickup only"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should people order?",
+    "options": [
+     "Online order",
+     "WhatsApp",
+     "Call"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "laundry service",
+  "words": [
+   "laundry",
+   "dry clean",
+   "dry cleaning",
+   "ironing"
+  ],
+  "questions": [
+   {
+    "text": "What do you offer?",
+    "options": [
+     "Washing",
+     "Ironing",
+     "Dry cleaning",
+     "Shoe or sofa cleaning"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you pick up and drop?",
+    "options": [
+     "Free pickup",
+     "With a charge",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "Should rates be listed?",
+    "options": [
+     "Per item",
+     "Per kilo",
+     "Ask us"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "cleaning or pest control",
+  "words": [
+   "cleaning service",
+   "pest control",
+   "housekeeping"
+  ],
+  "questions": [
+   {
+    "text": "Which services do you offer?",
+    "options": [
+     "Home cleaning",
+     "Office cleaning",
+     "Pest control",
+     "Water tank cleaning"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Do you offer yearly contracts?",
+    "options": [
+     "Yes, show plans",
+     "Yes, on request",
+     "No"
+    ],
+    "multi": false
+   },
+   {
+    "text": "How should people book?",
+    "options": [
+     "Booking form",
+     "Call",
+     "Site visit first"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "security agency",
+  "words": [
+   "security",
+   "security guard",
+   "cctv"
+  ],
+  "questions": [
+   {
+    "text": "What do you provide?",
+    "options": [
+     "Guards",
+     "CCTV",
+     "Alarm systems",
+     "Event security"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Who are your clients?",
+    "options": [
+     "Homes",
+     "Offices",
+     "Factories",
+     "Events"
+    ],
+    "multi": true
+   },
+   {
+    "text": "Should job seekers apply on the site?",
+    "options": [
+     "Application form",
+     "Phone number",
+     "No"
+    ],
+    "multi": false
+   }
+  ]
+ },
+ {
+  "trade": "software or marketing agency",
+  "words": [
+   "software",
+   "digital marketing",
+   "agency",
+   "it company",
+   "app development"
+  ],
+  "questions": [
+   {
+    "text": "Which services should lead?",
+    "options": [
+     "Websites",
+     "Apps",
+     "Marketing",
+     "Support"
+    ],
+    "multi": true
+   },
+   {
+    "text": "How should work be proven?",
+    "options": [
+     "Case studies",
+     "Client logos",
+     "Reviews"
+    ],
+    "multi": true
+   },
+   {
+    "text": "What should a visitor do?",
+    "options": [
+     "Book a call",
+     "Send a requirement",
+     "Download a brochure"
+    ],
+    "multi": false
+   }
+  ]
+ }
+]
