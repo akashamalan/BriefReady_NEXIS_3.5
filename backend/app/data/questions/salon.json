@@ -1,0 +1,30 @@
+[
+  {
+    "gap": "features",
+    "text": "Should clients be able to book a slot online?",
+    "tag": "Blocker",
+    "reason": "Online booking is the biggest single piece of work.",
+    "options": ["Yes", "No, they will call or message", "Not sure yet"]
+  },
+  {
+    "gap": "pages",
+    "text": "Should the site show your price list?",
+    "tag": "Important",
+    "reason": "A price list is a page of its own.",
+    "options": ["Yes", "No", "Only starting prices"]
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have photos of your work for a gallery?",
+    "tag": "Important",
+    "reason": "A salon site is mostly shown through photos.",
+    "options": ["Yes", "Some", "No"]
+  },
+  {
+    "gap": "features",
+    "text": "Should the site link to your Instagram?",
+    "tag": "Can wait",
+    "reason": "Easy to add, but good to know early.",
+    "options": ["Yes", "No"]
+  }
+]

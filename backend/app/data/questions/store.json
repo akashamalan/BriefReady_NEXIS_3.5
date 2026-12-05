@@ -1,0 +1,31 @@
+[
+  {
+    "gap": "features",
+    "text": "Should customers pay on the site, or just send an order?",
+    "tag": "Blocker",
+    "reason": "Online payment adds a lot of work and needs a payment account.",
+    "options": ["Pay online", "Send an order, pay later", "Just show the products"]
+  },
+  {
+    "gap": "pages",
+    "text": "About how many products will be on the site?",
+    "tag": "Blocker",
+    "reason": "The number of products sets the size of the work.",
+    "options": ["Under 20", "20 to 100", "More than 100"]
+  },
+  {
+    "gap": "features",
+    "text": "Do you deliver, and where?",
+    "tag": "Important",
+    "reason": "Delivery areas change what the checkout needs.",
+    "options": ["Local only", "Across India", "No delivery, pickup only"],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Who will add new products later?",
+    "tag": "Important",
+    "reason": "If you add them, the site needs an easy way to do it.",
+    "options": ["I will", "Please do it for me"]
+  }
+]

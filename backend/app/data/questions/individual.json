@@ -1,0 +1,23 @@
+[
+  {
+    "gap": "deliverable",
+    "text": "What is the site mainly for?",
+    "tag": "Blocker",
+    "reason": "A portfolio and a blog are built very differently.",
+    "options": ["Showing my work", "Finding a job", "Selling a service", "A personal blog"]
+  },
+  {
+    "gap": "features",
+    "text": "How should people contact you?",
+    "tag": "Important",
+    "reason": "Each contact option is set up differently.",
+    "options": ["Email", "WhatsApp", "A contact form", "Phone call"]
+  },
+  {
+    "gap": "pages",
+    "text": "Do you want a page for your CV?",
+    "tag": "Can wait",
+    "reason": "Easy to add later if needed.",
+    "options": ["Yes", "No"]
+  }
+]

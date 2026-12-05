@@ -1,0 +1,31 @@
+[
+  {
+    "gap": "features",
+    "text": "Should patients be able to book an appointment online?",
+    "tag": "Blocker",
+    "reason": "Online booking is the biggest single piece of work.",
+    "options": ["Yes", "No, they will call", "Not sure yet"]
+  },
+  {
+    "gap": "features",
+    "text": "Will the site ask patients for any health details?",
+    "tag": "Blocker",
+    "reason": "Health details need extra care to keep private.",
+    "options": ["Yes", "No", "Not sure"],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Should each doctor have their own profile?",
+    "tag": "Important",
+    "reason": "Profiles change how many pages we build.",
+    "options": ["Yes", "No, one page for the team"]
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have photos of the clinic and the doctors?",
+    "tag": "Important",
+    "reason": "Real photos help patients trust the clinic.",
+    "options": ["Yes", "No, please arrange them", "Use stock photos"]
+  }
+]

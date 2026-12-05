@@ -1,0 +1,65 @@
+[
+  {
+    "gap": "deliverable",
+    "text": "What should I make for you?",
+    "reason": "Everything else depends on what we are making.",
+    "options": ["A website", "An online shop", "A one-page site", "Something else"]
+  },
+  {
+    "gap": "style",
+    "text": "Which look do you like best?",
+    "reason": "Words like modern mean different things to different people.",
+    "options": ["Warm and cosy", "Clean and simple", "Bold and dark", "Not sure, show me examples"]
+  },
+  {
+    "gap": "pages",
+    "text": "Which pages do you need?",
+    "reason": "The number of pages sets the size of the work.",
+    "options": ["Home", "About", "Services", "Gallery", "Contact", "Something else"]
+  },
+  {
+    "gap": "features",
+    "text": "What should visitors be able to do on the site?",
+    "reason": "Each feature adds work, so we need the list before starting.",
+    "options": ["Call or message you", "Book a time", "Buy something", "Fill a form", "Just read about you"]
+  },
+  {
+    "gap": "content_provider",
+    "text": "Who will give the text and photos?",
+    "reason": "Writing and photos take time and need to be planned.",
+    "options": ["I will send them", "Please write and find them", "A mix of both"]
+  },
+  {
+    "gap": "deadline",
+    "text": "By what date do you need it ready?",
+    "reason": "We need a real date to plan the work.",
+    "options": ["Within 1 week", "In 2 to 4 weeks", "In 1 to 2 months", "No fixed date"]
+  },
+  {
+    "gap": "definition_of_done",
+    "text": "When will you call the work finished?",
+    "reason": "Agreeing on this now stops endless changes later.",
+    "options": ["When it is live online", "After one round of changes", "After two rounds of changes", "After I approve every page"],
+    "review": true
+  },
+  {
+    "gap": "web_address",
+    "text": "Do you already have a web address, like yourname.com?",
+    "reason": "We need it before the site goes live, not before we start.",
+    "options": ["Yes, I have one", "No, please help me get one", "Not sure"]
+  },
+  {
+    "gap": "audience",
+    "text": "Who is the site mainly for?",
+    "reason": "The audience shapes the words, language and look.",
+    "options": ["People nearby", "Customers across India", "Customers abroad", "Other businesses"],
+    "review": true
+  },
+  {
+    "gap": "services_wanted",
+    "text": "Besides building it, what else do you want from me?",
+    "reason": "This tells us where my work starts and stops.",
+    "options": ["Only build it", "Build it and keep it updated", "Build, update and help with social media"],
+    "review": true
+  }
+]

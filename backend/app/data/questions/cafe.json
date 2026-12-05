@@ -1,0 +1,30 @@
+[
+  {
+    "gap": "features",
+    "text": "Should people be able to order or book a table online?",
+    "tag": "Blocker",
+    "reason": "Online orders and bookings add a lot of work.",
+    "options": ["Order online", "Book a table", "Both", "Neither"]
+  },
+  {
+    "gap": "pages",
+    "text": "Should your menu be on the site?",
+    "tag": "Important",
+    "reason": "The menu is what cafe visitors look for most.",
+    "options": ["Yes, with prices", "Yes, without prices", "No"]
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have good photos of your food and your place?",
+    "tag": "Important",
+    "reason": "Food photos make or break a cafe site.",
+    "options": ["Yes, I have them", "No, please arrange a photographer", "Use free stock photos"]
+  },
+  {
+    "gap": "features",
+    "text": "Should the site show your opening hours and a map?",
+    "tag": "Can wait",
+    "reason": "Visitors often check the hours before they come.",
+    "options": ["Yes", "No"]
+  }
+]
