@@ -24,3 +24,15 @@ def get_database():
         database.limits.create_index("expires", expireAfterSeconds=0)
         _database = database
     return _database
+
+
+def database_status():
+    """For checking a deployment. Names only the kind of failure, never the address or password."""
+    if not config.MONGODB_URI:
+        return "not set"
+    try:
+        get_database().command("ping")
+        return "ok"
+    except Exception as error:
+        code = getattr(error, "code", None)
+        return f"{type(error).__name__} {code}" if code else type(error).__name__

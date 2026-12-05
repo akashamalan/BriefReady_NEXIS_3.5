@@ -50,3 +50,15 @@ def test_bad_requests_are_refused(api):
     assert api.post("/reviews", json={**REVIEW, "inbox": "short"}).status_code == 422
     assert api.post("/reviews", json={**REVIEW, "id": "no spaces allowed"}).status_code == 422
     assert api.get("/saved/short").status_code == 422
+
+
+def test_database_check_says_when_none_is_set(api):
+    assert api.get("/health/database").json() == {"database": "not set"}
+
+
+def test_database_check_never_shows_the_address(api, monkeypatch):
+    from app.services import database
+
+    monkeypatch.setattr(config, "MONGODB_URI", "mongodb://user:hunter2@nowhere")
+    monkeypatch.setattr(database, "get_database", lambda: (_ for _ in ()).throw(ValueError("hunter2")))
+    assert api.get("/health/database").json() == {"database": "ValueError"}

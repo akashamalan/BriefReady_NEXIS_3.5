@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest
 from app.services import inbox as inbox_store
 from app.services import saved as saved_store
+from app.services.database import database_status
 from app.services.files import InvalidFile, read_pdf
 from app.services.ai import AIUnavailable
 from app.services.images import InvalidImage, read_image
@@ -25,6 +26,11 @@ def error_reply(status_code: int, message: str) -> JSONResponse:
 @router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@router.get("/health/database")
+def health_database() -> dict[str, str]:
+    return {"database": database_status()}
 
 
 @router.post("/review", response_model=ReviewResponse, dependencies=[Depends(limit("review"))])
