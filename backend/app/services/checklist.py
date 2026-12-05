@@ -54,7 +54,7 @@ def question_bank(business_type: str) -> tuple[dict, ...]:
     return load_question_file("base") + load_question_file(business_type)
 
 
-def pick_questions(open_ids: list[str], business_type: str) -> list[dict[str, str]]:
+def pick_questions(open_ids: list[str], business_type: str) -> list[dict]:
     decisions = {decision.id: decision for decision in load_decisions()}
     position = {decision_id: index for index, decision_id in enumerate(decisions)}
     picked: list[dict[str, str]] = []
@@ -67,5 +67,6 @@ def pick_questions(open_ids: list[str], business_type: str) -> list[dict[str, st
             "tag": question.get("tag", decisions[gap].tag),
             "reason": question["reason"],
             "gap": gap,
+            "options": list(question.get("options", [])),
         })
     return sorted(picked, key=lambda q: (TAG_ORDER[q["tag"]], position[q["gap"]]))

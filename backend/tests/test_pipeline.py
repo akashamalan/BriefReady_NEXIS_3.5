@@ -19,7 +19,7 @@ AI_ANSWER = {
 def fake_ai(monkeypatch):
     seen = []
 
-    def analyse(text):
+    def analyse(text, context=""):
         seen.append(text)
         return AI_ANSWER
 
@@ -68,7 +68,7 @@ def test_brief_vague_words_and_questions_are_filled(fake_ai):
 
 
 def test_ai_failure_is_passed_up(monkeypatch):
-    def broken(text):
+    def broken(text, context=""):
         raise AIUnavailable("The AI is busy, try the example.")
 
     monkeypatch.setattr(pipeline, "analyse", broken)

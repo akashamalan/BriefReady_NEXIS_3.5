@@ -16,6 +16,14 @@ code decides what is true.
 8. `brief.py` writes the brief from confirmed points only. Everything else is "To be confirmed".
 9. `schemas.py` checks the final answer has the right shape before it is sent back.
 
+If the freelancer picked a client type, it is sent as `business_type` and used for the questions instead of the AI's guess.
+
+## Screenshots of a chat
+
+`POST /read-image` takes one image as a data URL. `images.py` checks it is a real PNG, JPG, WebP or GIF under 4 MB,
+then `ai.py` asks a vision model (`qwen/qwen3.8-27b`) to copy the words exactly. The text goes into the message box,
+where the freelancer can check it before running the review. The picture is treated as data, never as instructions.
+
 ## Each file in one line
 
 | File | Owner | What it does |
@@ -26,13 +34,14 @@ code decides what is true.
 | `app/services/ai.py` | Akash | The only file that talks to the AI. Tries once more if the reply is broken, and says "busy" if the AI fails. |
 | `app/services/quote_check.py` | Akash | The honesty check. Keeps a point only if its quote really appears in the message, ignoring capitals, spaces and curly quotes. |
 | `app/services/pipeline.py` | Akash | Joins every part in order, from the cleaned message to the final answer. |
-| `app/routes/review.py` | Jarvis | The two web addresses, `/health` and `/review`, and the error messages people see. |
+| `app/services/images.py` | Akash | Checks an uploaded screenshot and returns the words the vision model copied from it. |
+| `app/routes/review.py` | Jarvis | The web addresses `/health`, `/review` and `/read-image`, and the error messages people see. |
 | `app/schemas.py` | Jarvis | The fixed shape of the answer. Rejects any unknown status, decision, tag or business type. |
 | `app/services/checklist.py` | Jarvis | The 10 decisions, the Missing list, the "X of 10 decisions confirmed" count and the questions. |
 | `app/services/vague_words.py` | Jarvis | Finds vague words as whole words, so "breakfast" never counts as "fast". |
 | `app/services/brief.py` | Jarvis | Builds the brief and the deliverables list from confirmed points only. |
 | `app/data/*.json` | Sudharsan | The 10 decisions, the vague word list and the questions for each business type. Content can change without touching code. Questions marked `"review": true` still need checking. |
-| `tests/` | Jarvis | 74 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
+| `tests/` | Jarvis | 90 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
 
 ## Questions a judge may ask
 

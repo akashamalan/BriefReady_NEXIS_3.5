@@ -23,7 +23,7 @@ def fake_key(monkeypatch):
 def fake_model(monkeypatch, replies):
     calls = []
 
-    def answer(client, text):
+    def answer(client, text, context=""):
         calls.append(text)
         reply = replies[len(calls) - 1]
         if isinstance(reply, Exception):

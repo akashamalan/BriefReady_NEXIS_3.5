@@ -15,7 +15,45 @@ def known_decision(value: str) -> str:
     return value
 
 
+def known_business_type(value: str | None) -> str | None:
+    if value is not None and value not in BUSINESS_TYPES:
+        raise ValueError(f"unknown business type: {value}")
+    return value
+
+
+class MapsReview(BaseModel):
+    rating: float | None = None
+    text: str = Field("", max_length=1000)
+
+
+class BusinessInfo(BaseModel):
+    name: str = Field("", max_length=200)
+    category: str = Field("", max_length=120)
+    address: str = Field("", max_length=300)
+    website: str = Field("", max_length=500)
+    rating: float | None = None
+    rating_count: int | None = None
+    summary: str = Field("", max_length=1000)
+    price_level: str = Field("", max_length=60)
+    hours: list[str] = Field(default_factory=list, max_length=7)
+    reviews: list[MapsReview] = Field(default_factory=list, max_length=5)
+
+
 class ReviewRequest(BaseModel):
+    text: str
+    business_type: str | None = None
+    client_type: str | None = Field(None, max_length=60)
+    presence: str | None = Field(None, max_length=60)
+    business: BusinessInfo | None = None
+
+    _check_business_type = field_validator("business_type")(known_business_type)
+
+
+class ImageRequest(BaseModel):
+    image: str
+
+
+class ImageText(BaseModel):
     text: str
 
 
@@ -43,6 +81,7 @@ class Question(BaseModel):
     tag: Tag
     reason: str
     gap: str
+    options: list[str] = Field(default_factory=list)
 
     _check_gap = field_validator("gap")(known_decision)
 
@@ -57,10 +96,6 @@ class ReviewResponse(BaseModel):
     brief: Brief
     deliverables: list[str]
     questions: list[Question]
+    about: str = ""
 
-    @field_validator("business_type")
-    @classmethod
-    def known_business_type(cls, value: str) -> str:
-        if value not in BUSINESS_TYPES:
-            raise ValueError(f"unknown business type: {value}")
-        return value
+    _check_business_type = field_validator("business_type")(known_business_type)

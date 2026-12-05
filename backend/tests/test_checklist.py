@@ -60,8 +60,15 @@ def test_questions_are_sorted_blocker_first():
     questions = pick_questions([decision.id for decision in load_decisions()], "cafe")
     ranks = [TAG_RANK[question["tag"]] for question in questions]
     assert ranks == sorted(ranks)
-    assert set(questions[0]) == {"text", "tag", "reason", "gap"}
+    assert set(questions[0]) == {"text", "tag", "reason", "gap", "options"}
 
 
 def test_question_without_a_tag_takes_the_decision_tag():
     assert pick_questions(["web_address"], "other")[0]["tag"] == "Can wait"
+
+
+def test_picked_questions_carry_their_answer_choices():
+    from app.services.checklist import pick_questions
+
+    questions = pick_questions(["style"], "other")
+    assert questions and questions[0]["options"]

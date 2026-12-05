@@ -15,11 +15,11 @@ def fake_analyse(monkeypatch, answer):
 
 
 def test_review_returns_the_full_shape(client, monkeypatch):
-    fake_analyse(monkeypatch, lambda text: {"business_type": "other", "items": []})
+    fake_analyse(monkeypatch, lambda text, context="": {"business_type": "other", "items": []})
     body = client.post("/review", json={"text": "hello 👋🏽 🚀"}).json()
     assert set(body) == {
         "business_type", "items", "dropped_count", "missing", "vague_words",
-        "readiness", "brief", "deliverables", "questions",
+        "readiness", "brief", "deliverables", "questions", "about",
     }
     assert body["readiness"] == "0 of 10 decisions confirmed"
 
@@ -39,7 +39,7 @@ def test_wrong_body_gets_a_clear_error(client):
 def test_busy_ai_gets_the_busy_message(client, monkeypatch):
     from app.services.ai import AIUnavailable
 
-    def busy(text):
+    def busy(text, context=""):
         raise AIUnavailable("The AI is busy, try the example.")
 
     fake_analyse(monkeypatch, busy)
@@ -49,7 +49,7 @@ def test_busy_ai_gets_the_busy_message(client, monkeypatch):
 
 
 def test_unexpected_crash_never_shows_a_stack_trace(client, monkeypatch):
-    def crash(text):
+    def crash(text, context=""):
         raise RuntimeError("secret internal detail")
 
     fake_analyse(monkeypatch, crash)

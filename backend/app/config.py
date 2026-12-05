@@ -11,8 +11,11 @@ load_dotenv(APP_DIR.parent / ".env")
 AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
 AI_TIMEOUT_SECONDS = 30
 AI_ATTEMPTS = 2
+VISION_MODEL = os.getenv("VISION_MODEL", "qwen/qwen3.8-27b")
 
 MAX_TEXT_LENGTH = 3000
+MAX_IMAGE_BYTES = 4_000_000
+IMAGE_TYPES = ("png", "jpeg", "webp", "gif")
 BUSINESS_TYPES = ("cafe", "clinic", "salon", "store", "individual", "other")
 ALLOWED_ORIGINS = ["*"]
 

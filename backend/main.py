@@ -18,7 +18,13 @@ app.add_middleware(
 
 @app.exception_handler(RequestValidationError)
 def bad_request(request, error):
-    message = 'Send JSON with a text field, for example {"text": "I need a website"}.'
+    fields = {part for problem in error.errors() for part in problem.get("loc", ())}
+    if "business_type" in fields:
+        message = f"Unknown business type. Use one of: {', '.join(config.BUSINESS_TYPES)}."
+    elif request.url.path == "/read-image":
+        message = 'Send JSON with an image field holding a data URL, for example {"image": "data:image/png;base64,..."}.'
+    else:
+        message = 'Send JSON with a text field, for example {"text": "I need a website"}.'
     return JSONResponse(status_code=422, content={"error": message})
 
 
