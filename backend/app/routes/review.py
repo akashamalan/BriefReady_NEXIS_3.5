@@ -3,8 +3,9 @@ import logging
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData
 from app.services import inbox as inbox_store
+from app.services import links as link_store
 from app.services import saved as saved_store
 from app.services.database import database_status
 from app.services.files import InvalidFile, read_pdf
@@ -143,3 +144,26 @@ def get_drop_id(secret: str) -> dict[str, str] | JSONResponse:
         return {"drop": inbox_store.drop_id(secret)}
     except inbox_store.InvalidInbox as error:
         return error_reply(422, str(error))
+
+
+@router.post("/links", response_model=LinkCode, dependencies=[Depends(limit("link"))])
+def make_link(request: LinkData) -> LinkCode | JSONResponse:
+    try:
+        return LinkCode(code=link_store.save_link(request.data))
+    except link_store.InvalidLink as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Saving a link failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.get("/links/{code}", response_model=LinkData)
+def open_link(code: str) -> LinkData | JSONResponse:
+    try:
+        data = link_store.read_link(code)
+    except Exception:
+        log.exception("Reading a link failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+    if data is None:
+        return error_reply(404, "This link has expired.")
+    return LinkData(data=data)

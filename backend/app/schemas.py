@@ -182,3 +182,11 @@ class SavedReview(BaseModel):
 
 class SavedResponse(BaseModel):
     reviews: list[SavedReview]
+
+
+class LinkData(BaseModel):
+    data: str = Field(..., max_length=30000)
+
+
+class LinkCode(BaseModel):
+    code: str

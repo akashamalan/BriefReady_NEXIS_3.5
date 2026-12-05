@@ -56,7 +56,7 @@ More detail on the backend: [backend/HOW_IT_WORKS.md](backend/HOW_IT_WORKS.md).
 | Decision | Why |
 |---|---|
 | Facts are checked in code after the AI replies | A language model can state things nobody said |
-| Questions travel inside the link, after the `#` | The browser never sends that part to a server |
+| Client links are short; their questions are stored under a random code for 30 days | A one-line link looks trustworthy; only someone with the code can open it |
 | No accounts. The browser holds a secret, and links carry only its SHA-256 | A client can send answers but cannot read anyone's inbox |
 | Several AI keys and services, tried in turn | Free tiers run out. One failure should not stop a review |
 | Question lists are JSON files | Wording can change without touching code |
@@ -135,7 +135,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-158 automated tests. They use stand-ins for the AI services, so they spend no quota.
+164 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend

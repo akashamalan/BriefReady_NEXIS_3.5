@@ -21,6 +21,7 @@ def get_database():
         database.answers.create_index([("inbox", 1), ("created", -1)])
         database.reviews.create_index("expires", expireAfterSeconds=0)
         database.reviews.create_index([("inbox", 1), ("updated", -1)])
+        database.links.create_index("expires", expireAfterSeconds=0)
         database.limits.create_index("expires", expireAfterSeconds=0)
         _database = database
     return _database

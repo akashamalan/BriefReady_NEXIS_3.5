@@ -86,3 +86,14 @@ export async function fetchDropId(secret) {
   if (!response.ok) throw new Error(`Inbox error ${response.status}`)
   return (await response.json()).drop
 }
+
+export async function saveLink(data) {
+  const { code } = await post('/links', { data })
+  return code
+}
+
+export async function readLink(code) {
+  const response = await fetch(`${API_URL}/links/${encodeURIComponent(code)}`)
+  if (!response.ok) throw new Error(`Link error ${response.status}`)
+  return (await response.json()).data
+}

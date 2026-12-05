@@ -45,7 +45,7 @@ function Preview({ entry }) {
   )
 }
 
-function AnsweredCard({ item, index, total, business }) {
+export function AnsweredCard({ item, index, total, business }) {
   const { sketches, visual } = drawings(item)
   const options = item.options ?? []
   const picked = item.picked ?? []

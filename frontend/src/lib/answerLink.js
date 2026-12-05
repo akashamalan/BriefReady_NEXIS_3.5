@@ -1,13 +1,10 @@
-// The questions travel inside the link, after the #. Browsers never send that part
-// to a server, so nothing about the client is stored anywhere.
+// Client links are short: the questions are stored for 30 days under a random code (#q=code).
+// Older links carried the questions inside the link itself (#answer=) and still open.
+import { readLink, saveLink } from '@/lib/api'
+
+const SHORT = '#q='
 const PREFIX = '#answer='
 const MULTI_GAPS = new Set(['pages', 'features'])
-
-function toBase64Url(bytes) {
-  let binary = ''
-  bytes.forEach((byte) => (binary += String.fromCharCode(byte)))
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
 
 function fromBase64Url(text) {
   const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'))
@@ -40,22 +37,31 @@ export async function createAnswerLink({ business, kind, questions, inbox }) {
       m: canMulti({ gap: question.gap, options: question.options ?? [] }) ? 1 : 0,
     })),
   }
-  const bytes = new TextEncoder().encode(JSON.stringify(payload))
-  const packed = 'CompressionStream' in window ? `z${toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')))}` : `j${toBase64Url(bytes)}`
-  return `${location.origin}${location.pathname}${PREFIX}${packed}`
+  const code = await saveLink(JSON.stringify(payload))
+  return `${location.origin}${location.pathname}${SHORT}${code}`
 }
 
 export function isAnswerLink(hash = location.hash) {
-  return hash.startsWith(PREFIX)
+  return hash.startsWith(SHORT) || hash.startsWith(PREFIX)
 }
 
-export async function readAnswerLink(hash = location.hash) {
+// A name for this link, for remembering answers on the client's device.
+export function linkKey(hash = location.hash) {
+  return hash.slice(-40)
+}
+
+async function unpack(hash) {
+  if (hash.startsWith(SHORT)) return readLink(hash.slice(SHORT.length))
   const packed = hash.slice(PREFIX.length)
   const kind = packed[0]
   let bytes = fromBase64Url(packed.slice(1))
   if (kind === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'))
   else if (kind !== 'j') throw new Error('unknown link')
-  const data = JSON.parse(new TextDecoder().decode(bytes))
+  return new TextDecoder().decode(bytes)
+}
+
+export async function readAnswerLink(hash = location.hash) {
+  const data = JSON.parse(await unpack(hash))
   if (!Array.isArray(data.q) || !data.q.length) throw new Error('no questions')
   return {
     business: typeof data.b === 'string' ? data.b.slice(0, 120) : '',

@@ -1,43 +1,64 @@
 import { useEffect, useState } from 'react'
 import wordmark from '@/assets/briefready-wordmark.svg'
-import Background from '@/components/Background'
+import { AnsweredCard } from '@/components/AnswerStack'
 import { Mark, Option } from '@/components/AnswerChoices'
 import { sketchFor } from '@/lib/sketches'
-import { answerPairs, answersMessage, readAnswerLink } from '@/lib/answerLink'
+import { answerPairs, answersMessage, linkKey, readAnswerLink } from '@/lib/answerLink'
 import { sendAnswers } from '@/lib/api'
 
-function QuestionCard({ index, total, question, answer, business, onChange }) {
+const isDone = (answer) => Boolean(answer.skipped || answer.picked.length || answer.note.trim())
+
+// What this device remembers for a link: the answers so far, and what was last sent.
+function remembered(count) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`briefready-answer-${linkKey()}`))
+    if (saved?.answers?.length === count) return saved
+  } catch {
+    // Storage is blocked or damaged: start fresh.
+  }
+  return null
+}
+
+function remember(value) {
+  try {
+    localStorage.setItem(`briefready-answer-${linkKey()}`, JSON.stringify(value))
+  } catch {
+    // The page still works; it just will not remember.
+  }
+}
+
+function QuestionCard({ index, total, question, answer, business, missing, onChange }) {
   const picked = answer.picked ?? []
   const [noteOpen, setNoteOpen] = useState(Boolean(answer.note))
   const sketches = question.options.map((option, i) => sketchFor(question, option, i))
   const visual = sketches.filter(Boolean).length >= 2
   const answered = picked.length > 0 || Boolean(answer.note?.trim())
+  const rule = !question.options.length ? 'Write your answer' : question.multi ? 'Pick all that apply' : 'Pick one only'
   const suggestion = question.options[question.suggested]
 
   function toggle(option) {
     if (question.multi) {
-      onChange({ ...answer, picked: picked.includes(option) ? picked.filter((item) => item !== option) : [...picked, option] })
+      onChange({ ...answer, skipped: false, picked: picked.includes(option) ? picked.filter((item) => item !== option) : [...picked, option] })
     } else {
-      onChange({ ...answer, picked: picked[0] === option ? [] : [option] })
+      onChange({ ...answer, skipped: false, picked: picked[0] === option ? [] : [option] })
     }
   }
 
   return (
-    <li className={`card answer-card${answered ? ' is-answered' : ''}`} style={{ '--i': index }}>
+    <li id={`card-${index}`} className={`card answer-card${answered ? ' is-answered' : ''}${missing ? ' is-missing' : ''}`} style={{ '--i': index }}>
       <div className="answer-top">
         <span className="answer-count">
           {String(index + 1).padStart(2, '0')}
           <small>/{String(total).padStart(2, '0')}</small>
         </span>
         {answered && <span className="answer-done"><Mark /> Answered</span>}
+        {answer.skipped && <span className="answer-help">Skipped</span>}
       </div>
       <h2 id={`q-${index}`}>{question.text}</h2>
-      {(question.multi || visual) && (
-        <p className="answer-help">
-          {question.multi ? 'Pick all that fit.' : 'Pick the one closest to what you want.'}
-          {visual && ' The drawings are rough ideas, not the final design.'}
-        </p>
-      )}
+      <p className="answer-help">
+        <b className="answer-rule">{rule}</b>
+        {visual && ' The drawings are rough ideas, not the final design.'}
+      </p>
       {question.options.length > 0 && (
         <div className={visual ? 'answer-pictures' : 'answer-options'} role={question.multi ? 'group' : 'radiogroup'} aria-labelledby={`q-${index}`}>
           {question.options.map((option, i) => (
@@ -67,22 +88,30 @@ function QuestionCard({ index, total, question, answer, business, onChange }) {
           rows={2}
           maxLength={500}
           value={answer.note ?? ''}
-          onChange={(event) => onChange({ ...answer, note: event.target.value })}
+          onChange={(event) => onChange({ ...answer, skipped: false, note: event.target.value })}
           placeholder="Write it in your own words…"
           aria-label={`Your own answer to question ${index + 1}`}
         />
       ) : (
         <button type="button" className="answer-add-note" onClick={() => setNoteOpen(true)}>Add a note in your own words</button>
       )}
+      <button
+        type="button"
+        className="answer-skip"
+        aria-pressed={Boolean(answer.skipped)}
+        onClick={() => onChange(answer.skipped ? { ...answer, skipped: false } : { picked: [], note: '', skipped: true })}
+      >
+        {answer.skipped ? 'Undo skip' : 'Skip this question'}
+      </button>
+      {missing && <p className="answer-error is-left" role="alert">Pick an option, write a note, or press Skip.</p>}
     </li>
   )
 }
 
 function Shell({ children }) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <>
-      <Background color1="#3D4FCF" color2="#B8D3FA" speed={still ? 0 : 0.6} />
+      <div className="answer-plain" aria-hidden="true" />
       <main className="answer-page">{children}</main>
     </>
   )
@@ -94,6 +123,8 @@ export default function AnswerPage() {
   const [copied, setCopied] = useState('')
   const [sending, setSending] = useState('idle')
   const [sheet, setSheet] = useState(false)
+  const [sent, setSent] = useState(null)
+  const [checked, setChecked] = useState(false)
 
   useEffect(() => {
     if (!sheet) return undefined
@@ -106,11 +137,20 @@ export default function AnswerPage() {
     readAnswerLink()
       .then((data) => {
         document.title = data.business ? `Questions for ${data.business}` : 'A few questions about your website'
-        setAnswers(data.questions.map(() => ({ picked: [], note: '' })))
+        const saved = remembered(data.questions.length)
+        setAnswers(saved?.answers ?? data.questions.map(() => ({ picked: [], note: '' })))
+        if (saved?.sent) {
+          setSent(saved.sent)
+          setSending('sent')
+        }
         setState({ status: 'ready', ...data })
       })
       .catch(() => setState({ status: 'broken' }))
   }, [])
+
+  useEffect(() => {
+    if (answers.length) remember({ answers, sent })
+  }, [answers, sent])
 
   if (state.status === 'loading') return <Shell />
 
@@ -119,24 +159,37 @@ export default function AnswerPage() {
       <Shell>
         <header className="answer-head">
           <img className="answer-wordmark" src={wordmark} width="438" height="56" alt="BriefReady" />
-          <h1>This link is not complete</h1>
-          <p>Part of it may have been cut off. Ask the person who sent it to send it again.</p>
+          <h1>This link does not open</h1>
+          <p>It may be cut off or older than 30 days. Check your internet and reload, or ask for a new link.</p>
         </header>
       </Shell>
     )
   }
 
   const { business, questions, inbox } = state
-  const done = answers.filter((answer) => answer.picked.length || answer.note.trim()).length
+  const done = answers.filter(isDone).length
   const allDone = done === questions.length
+  const left = questions.length - done
   const message = answersMessage(business, questions, answers)
   const minutes = Math.max(1, Math.round(questions.length / 4))
 
+  function trySend() {
+    if (allDone) {
+      setSheet(true)
+      return
+    }
+    setChecked(true)
+    const first = answers.findIndex((answer) => !isDone(answer))
+    document.getElementById(`card-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   async function send() {
-    if (!done || sending === 'sending') return
+    if (!allDone || sending === 'sending') return
     setSending('sending')
     try {
-      await sendAnswers(inbox, business, answerPairs(questions, answers))
+      const pairs = answerPairs(questions, answers)
+      await sendAnswers(inbox, business, pairs)
+      setSent(pairs)
       setSheet(false)
       setSending('sent')
     } catch {
@@ -154,10 +207,27 @@ export default function AnswerPage() {
           <span className="answer-thanks-mark" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 13.5l4 4L19.5 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
-          <h1>Sent. Thank you!</h1>
-          <p>Your answers are with your web designer now. They will be in touch soon.</p>
-          <button type="button" className="answer-secondary" onClick={() => setSending('idle')}>Change my answers</button>
+          <h1>Finished. Thank you!</h1>
+          <p>Your answers are with your web designer. You can close this page.</p>
+          <button
+            type="button"
+            className="answer-secondary"
+            onClick={() => {
+              setSent(null)
+              setSending('idle')
+            }}
+          >
+            Change my answers
+          </button>
         </section>
+        {sent && (
+          <>
+            <h2 className="answer-sent-title">What you sent</h2>
+            <ol className="answer-list is-sent">
+              {sent.map((item, i) => <AnsweredCard key={i} item={item} index={i} total={sent.length} business={business} />)}
+            </ol>
+          </>
+        )}
       </Shell>
     )
   }
@@ -182,7 +252,7 @@ export default function AnswerPage() {
         <ul className="answer-facts">
           <li>{questions.length} questions</li>
           <li>About {minutes} {minutes === 1 ? 'minute' : 'minutes'}</li>
-          <li>Nothing is saved until you send it</li>
+          <li>Nothing is sent until you press Send</li>
         </ul>
       </header>
 
@@ -195,6 +265,7 @@ export default function AnswerPage() {
             question={question}
             business={business}
             answer={answers[i]}
+            missing={checked && !isDone(answers[i])}
             onChange={(next) => setAnswers((current) => current.map((answer, j) => (j === i ? next : answer)))}
           />
         ))}
@@ -207,12 +278,12 @@ export default function AnswerPage() {
 
       <div className={`answer-send${allDone ? ' is-done' : ''}`}>
         <div className="answer-progress" aria-live="polite">
-          <span>{allDone ? 'All done. Thank you!' : `${done} of ${questions.length} answered`}</span>
+          <span>{allDone ? 'All done. Thank you!' : `${done} of ${questions.length} done`}</span>
           <span className="answer-bar"><span style={{ width: `${(done / questions.length) * 100}%` }} /></span>
         </div>
-        <button type="button" className="answer-primary" onClick={() => setSheet(true)} disabled={!done}>
-          {done ? 'Send my answers' : 'Answer a question to send'}
-          {done > 0 && (
+        <button type="button" className="answer-primary" onClick={trySend}>
+          {allDone ? 'Send my answers' : `${left} ${left === 1 ? 'question' : 'questions'} left: show me`}
+          {allDone && (
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
           )}
         </button>
@@ -224,7 +295,7 @@ export default function AnswerPage() {
           <section className="send-sheet" role="dialog" aria-modal="true" aria-labelledby="send-sheet-title">
             <span className="send-sheet-grip" aria-hidden="true" />
             <h2 id="send-sheet-title">How do you want to send them?</h2>
-            <p>{done === questions.length ? 'All' : `${done} of ${questions.length}`} answers are ready.</p>
+            <p>Your answers are ready.</p>
             <div className="send-options">
               {inbox && (
                 <button type="button" className="send-option is-direct" onClick={send} disabled={sending === 'sending'}>
