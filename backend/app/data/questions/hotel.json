@@ -1,0 +1,38 @@
+[
+  {
+    "gap": "features",
+    "text": "How should guests book a room?",
+    "tag": "Blocker",
+    "reason": "Online booking with payment is the biggest single piece of work.",
+    "options": [
+      "Book and pay online",
+      "Send a booking request",
+      "Call or message"
+    ],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Should each room type have its own page with prices?",
+    "tag": "Important",
+    "reason": "Room pages change the size of the work.",
+    "options": [
+      "Yes, with prices",
+      "Yes, without prices",
+      "One page for all"
+    ],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have good photos of the rooms and the property?",
+    "tag": "Important",
+    "reason": "Guests decide from the photos.",
+    "options": [
+      "Yes",
+      "No, please arrange them",
+      "Some"
+    ],
+    "review": true
+  }
+]

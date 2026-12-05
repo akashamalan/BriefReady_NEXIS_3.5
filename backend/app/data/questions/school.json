@@ -1,0 +1,38 @@
+[
+  {
+    "gap": "features",
+    "text": "Should parents or students be able to apply or enquire online?",
+    "tag": "Blocker",
+    "reason": "An admission form collects personal details and needs care.",
+    "options": [
+      "Apply online",
+      "Send an enquiry",
+      "Neither"
+    ],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Which of these should the site show?",
+    "tag": "Important",
+    "reason": "Each one is a section that someone has to keep up to date.",
+    "options": [
+      "Courses and fees",
+      "Teachers",
+      "Results",
+      "Notices and events"
+    ],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Who will post notices and results later?",
+    "tag": "Important",
+    "reason": "Regular updates need an easy way to add them.",
+    "options": [
+      "Our staff",
+      "Please do it for us"
+    ],
+    "review": true
+  }
+]

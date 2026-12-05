@@ -1,0 +1,36 @@
+[
+  {
+    "gap": "pages",
+    "text": "About how many properties will be listed?",
+    "tag": "Blocker",
+    "reason": "The number of listings sets how they must be managed.",
+    "options": [
+      "Under 20",
+      "20 to 100",
+      "More than 100"
+    ],
+    "review": true
+  },
+  {
+    "gap": "features",
+    "text": "Should visitors be able to search and filter properties?",
+    "tag": "Blocker",
+    "reason": "Search and filters add a lot of work.",
+    "options": [
+      "Yes",
+      "No, a simple list"
+    ],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Who will add and remove listings later?",
+    "tag": "Important",
+    "reason": "Listings change often.",
+    "options": [
+      "Our team",
+      "Please do it for us"
+    ],
+    "review": true
+  }
+]

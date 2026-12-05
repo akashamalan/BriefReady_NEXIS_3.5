@@ -1,0 +1,40 @@
+[
+  {
+    "gap": "pages",
+    "text": "Should the site introduce your managers and team?",
+    "tag": "Important",
+    "reason": "Profiles need photos, names and roles from you.",
+    "options": [
+      "Founders and managers",
+      "The whole team",
+      "No"
+    ],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Which of these should the site show?",
+    "tag": "Important",
+    "reason": "Each one is another section to write.",
+    "options": [
+      "Services or products",
+      "Past work or clients",
+      "Careers",
+      "News"
+    ],
+    "review": true
+  },
+  {
+    "gap": "features",
+    "text": "Should visitors be able to ask for a quote or apply for a job?",
+    "tag": "Important",
+    "reason": "Each form sends details to someone who must handle them.",
+    "options": [
+      "Ask for a quote",
+      "Apply for a job",
+      "Both",
+      "Neither"
+    ],
+    "review": true
+  }
+]

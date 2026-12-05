@@ -1,0 +1,38 @@
+[
+  {
+    "gap": "features",
+    "text": "Should people be able to donate or volunteer through the site?",
+    "tag": "Blocker",
+    "reason": "Donations need a payment account and extra care.",
+    "options": [
+      "Donate online",
+      "Sign up to volunteer",
+      "Both",
+      "Neither"
+    ],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Should the site introduce the people who run the organisation?",
+    "tag": "Important",
+    "reason": "Supporters often check who is responsible.",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have photos and reports of your past work?",
+    "tag": "Important",
+    "reason": "Real examples help people trust you.",
+    "options": [
+      "Yes",
+      "Some",
+      "No"
+    ],
+    "review": true
+  }
+]

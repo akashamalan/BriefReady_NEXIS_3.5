@@ -61,5 +61,7 @@
     "reason": "This tells us where my work starts and stops.",
     "options": ["Only build it", "Build it and keep it updated", "Build, update and help with social media"],
     "review": true
-  }
+  },
+  {"gap": "definition_of_done", "text": "Who approves the work? Please add their name and phone or email.", "tag": "Blocker", "reason": "One named person avoids conflicting changes later.", "options": ["I do", "A manager", "The owner or a partner"], "review": true},
+  {"gap": "services_wanted", "text": "Who will manage and update the site after it is live?", "tag": "Important", "reason": "This decides how easy the editing needs to be.", "options": ["I will", "A manager or staff member", "Please do it for me"], "review": true}
 ]

@@ -57,7 +57,7 @@ Over the limit, the reply is "Too many requests. Wait a minute and try again."
 | `app/services/vague_words.py` | Jarvis | Finds vague words as whole words, so "breakfast" never counts as "fast". |
 | `app/services/brief.py` | Jarvis | Builds the brief and the deliverables list from confirmed points only. |
 | `app/data/*.json` | Sudharsan | The 10 decisions, the vague word list and the questions for each business type. Content can change without touching code. Questions marked `"review": true` still need checking. |
-| `tests/` | Jarvis | 145 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
+| `tests/` | Jarvis | 152 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
 
 ## Questions a judge may ask
 

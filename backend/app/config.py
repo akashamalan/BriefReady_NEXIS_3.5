@@ -22,7 +22,10 @@ MAX_REVIEW_LENGTH = 12000
 # Vercel refuses requests over 4.5 MB, and a file grows by a third when sent as text.
 MAX_IMAGE_BYTES = 3_000_000
 IMAGE_TYPES = ("png", "jpeg", "webp", "gif")
-BUSINESS_TYPES = ("cafe", "clinic", "salon", "store", "individual", "other")
+BUSINESS_TYPES = (
+    "cafe", "clinic", "salon", "store", "gym", "school", "hotel", "realestate", "company", "ngo",
+    "individual", "other",
+)
 ALLOWED_ORIGINS = ["*"]
 
 BUSY_MESSAGE = "The AI is busy, try the example."

@@ -72,3 +72,17 @@ def test_picked_questions_carry_their_answer_choices():
 
     questions = pick_questions(["style"], "other")
     assert questions and questions[0]["options"]
+
+
+def test_every_business_type_has_its_own_questions_within_the_limit():
+    from app.config import BUSINESS_TYPES
+    from app.services.checklist import decision_ids, load_question_file
+
+    every_gap = list(decision_ids())
+    base = {question["text"] for question in load_question_file("base")}
+    for business_type in BUSINESS_TYPES:
+        picked = pick_questions(every_gap, business_type)
+        assert len(picked) <= 20, business_type
+        assert any("approves the work" in question["text"] for question in picked), business_type
+        if business_type != "other":
+            assert {question["text"] for question in picked} - base, business_type

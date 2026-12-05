@@ -1,0 +1,39 @@
+[
+  {
+    "gap": "features",
+    "text": "Should people be able to join or pay for a membership online?",
+    "tag": "Blocker",
+    "reason": "Online payment adds a lot of work and needs a payment account.",
+    "options": [
+      "Join and pay online",
+      "Send an enquiry",
+      "Neither"
+    ],
+    "review": true
+  },
+  {
+    "gap": "pages",
+    "text": "Should the site show your class timetable and membership prices?",
+    "tag": "Important",
+    "reason": "A timetable and a price list are pages that need updating.",
+    "options": [
+      "Both",
+      "Timetable only",
+      "Prices only",
+      "Neither"
+    ],
+    "review": true
+  },
+  {
+    "gap": "content_provider",
+    "text": "Do you have details and photos of your trainers?",
+    "tag": "Important",
+    "reason": "People often pick a gym by its trainers.",
+    "options": [
+      "Yes",
+      "Some",
+      "No"
+    ],
+    "review": true
+  }
+]
