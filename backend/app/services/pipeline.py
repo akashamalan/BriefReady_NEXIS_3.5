@@ -61,6 +61,30 @@ def apply_looks(questions, looks):
     ]
 
 
+MAX_QUESTIONS = 20  # what a client link and the inbox accept
+
+
+def add_trade_questions(questions, extra, trade):
+    """Put the questions about this kind of business first, so the client sees them first."""
+    asked = {question["text"].lower() for question in questions}
+    reason = f"Asked because of your trade: {trade}." if trade else "Helps us understand the business."
+    added = [
+        {
+            "text": item["text"],
+            "tag": "Important",
+            "reason": reason,
+            # The client page lets several be picked for "pages", one otherwise.
+            "gap": "pages" if item["multi"] else "services_wanted",
+            "options": item["options"],
+            # One empty sketch per option: these are plain choices, with no drawings.
+            "sketches": [[] for _ in item["options"]],
+        }
+        for item in extra
+        if item["text"].lower() not in asked
+    ]
+    return added[: max(0, MAX_QUESTIONS - len(questions))] + questions
+
+
 def run_review(raw_text, business_type=None, client_type=None, presence=None, business=None, attachments=()):
     text = clean_text(raw_text, attachments)
     website_text = read_website(business.website) if business and business.website else ""
@@ -93,4 +117,6 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     result["business_name"] = (business.name if business else "") or (written.get("name", "") if written else "")
     result["questions"] = apply_choices(result["questions"], written.get("choices", []) if written else [])
     result["questions"] = apply_looks(result["questions"], written.get("looks", []) if written else [])
+    if written:
+        result["questions"] = add_trade_questions(result["questions"], written.get("trade_questions", []), written.get("trade", ""))
     return ReviewResponse.model_validate(result)

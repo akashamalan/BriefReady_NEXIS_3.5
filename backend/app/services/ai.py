@@ -171,6 +171,8 @@ def read_question_reply(content, count):
         "looks": read_looks(data.get("looks")),
         "choices": read_choices(data.get("choices"), count),
         "name": short_text(data.get("name"), 80),
+        "trade": short_text(data.get("trade"), 60),
+        "trade_questions": read_trade_questions(data.get("trade_questions")),
     }
 
 
@@ -209,6 +211,28 @@ def read_choices(raw, count):
     if not isinstance(raw, list) or len(raw) != count:
         return [None] * count
     return [read_choice(item) for item in raw]
+
+
+MAX_TRADE_QUESTIONS = 5
+
+
+def read_trade_questions(raw):
+    """The AI's extra questions for this kind of business. Bad ones are dropped, one by one."""
+    if not isinstance(raw, list):
+        return []
+    result, seen = [], set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        text = short_text(item.get("text"), MAX_QUESTION_CHARS)
+        options = item.get("options")
+        options = short_list(options, 6, 60) if isinstance(options, list) else []
+        options = list(dict.fromkeys(options))
+        if len(text) < 8 or len(options) < 2 or text.lower() in seen:
+            continue
+        seen.add(text.lower())
+        result.append({"text": text, "options": options, "multi": item.get("multi") is True})
+    return result[:MAX_TRADE_QUESTIONS]
 
 
 LOOK_IDS = ("warm", "clean", "bold", "elegant", "playful", "calm", "heritage")
