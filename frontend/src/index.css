@@ -1266,6 +1266,7 @@ a.send-primary { text-decoration: none; }
 .answer-view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 4px 20px; }
 .answer-view-head h2 { margin: 0 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .answer-view-head p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.answer-view-head .send-quiet { flex: none; padding: 0 18px; }
 .answer-view .answer-chip:disabled, .answer-view .answer-picture:disabled { cursor: default; transform: none; }
 .answer-view .answer-chip:not(.is-picked), .answer-view .answer-picture:not(.is-picked) { opacity: 0.55; }
 .answer-view .answer-chip:not(.is-picked):hover, .answer-view .answer-picture:not(.is-picked):hover { border-color: var(--field-line); }
