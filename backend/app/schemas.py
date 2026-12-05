@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.config import BUSINESS_TYPES
 from app.services.checklist import decision_ids
@@ -126,9 +126,23 @@ class ReviewResponse(BaseModel):
     _check_business_type = field_validator("business_type")(known_business_type)
 
 
+Choice = Annotated[str, StringConstraints(max_length=80)]
+Short = Annotated[str, StringConstraints(max_length=20)]
+
+
 class AnswerItem(BaseModel):
     question: str = Field(..., max_length=300)
     answer: str = Field("", max_length=1200)
+    # What the client saw and tapped, so the freelancer can be shown the same cards.
+    # All optional: answers sent before these existed still load.
+    gap: str = Field("", max_length=40)
+    options: list[Choice] = Field(default_factory=list, max_length=10)
+    picked: list[Choice] = Field(default_factory=list, max_length=10)
+    note: str = Field("", max_length=500)
+    multi: bool = False
+    looks: list[Short] = Field(default_factory=list, max_length=10)
+    sketches: list[Annotated[list[Short], Field(max_length=6)]] = Field(default_factory=list, max_length=10)
+    suggested: int = -1
 
 
 class AnswersRequest(BaseModel):

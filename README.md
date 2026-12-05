@@ -20,7 +20,7 @@ client expected something else.
 4. Edit the brief and checklist, then copy or download it.
 5. Edit the questions and send them as a link. The client taps answers on their phone.
 6. Their answers appear in your inbox. No account is needed.
-7. Reviews are saved. A private inbox link opens them, with the answers, on any device.
+7. Reviews are saved. They are listed in the app, and a private link opens them on another device.
 
 ## How it avoids inventing facts
 
@@ -135,7 +135,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-152 automated tests. They use stand-ins for the AI services, so they spend no quota.
+158 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend

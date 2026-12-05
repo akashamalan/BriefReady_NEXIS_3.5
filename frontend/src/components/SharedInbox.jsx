@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import wordmark from '@/assets/briefready-wordmark.svg'
+import AnswerStack from '@/components/AnswerStack'
 import { deleteSaved, readInbox, readSaved } from '@/lib/api'
 
 function when(seconds) {
@@ -69,11 +70,7 @@ export default function SharedInbox({ secret }) {
             <article className="card" key={entry.id}>
               <h3>{entry.business || 'Your client'}</h3>
               <small>{when(entry.created)}</small>
-              <ol>
-                {entry.answers.map((pair, i) => (
-                  <li key={i}>{pair.question}<b>{pair.answer || 'Not answered'}</b></li>
-                ))}
-              </ol>
+              <AnswerStack entry={entry} />
               <div className="send-actions"><CopyButton text={answersText(entry)} label="Copy answers" /></div>
             </article>
           ))}

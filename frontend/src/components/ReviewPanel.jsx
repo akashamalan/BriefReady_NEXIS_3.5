@@ -7,6 +7,7 @@ import { createAnswerLink } from '@/lib/answerLink'
 import { businessKind } from '@/lib/sketches'
 import { addInboxItem, dropId, inboxId } from '@/lib/inbox'
 import { saveReview } from '@/lib/api'
+import { noteSaved } from '@/lib/savedNotice'
 import { holdPageScroll, startBoxScroll } from '@/lib/smoothScroll'
 
 const GROW_MS = 460
@@ -182,7 +183,10 @@ export default function ReviewPanel({ review, loading }) {
         brief: briefText(brief, business, review.result.missing).slice(0, 20000),
         questions: edited.map((question) => question.text.trim()).filter(Boolean).slice(0, 20),
       })
-        .then(() => setSaved('Saved to your private inbox. Open it from the bell.'))
+        .then(() => {
+          noteSaved(review.id)
+          setSaved('Saved. Open it from the bookmark button at the top.')
+        })
         .catch(() => setSaved('Not saved online. Copy the brief to keep it.'))
     }, 1500)
     return () => clearTimeout(timer)

@@ -1,49 +1,10 @@
 import { useEffect, useState } from 'react'
 import wordmark from '@/assets/briefready-wordmark.svg'
 import Background from '@/components/Background'
-import Wireframe from '@/components/Wireframe'
+import { Mark, Option } from '@/components/AnswerChoices'
 import { sketchFor } from '@/lib/sketches'
 import { answerPairs, answersMessage, readAnswerLink } from '@/lib/answerLink'
 import { sendAnswers } from '@/lib/api'
-
-function Mark({ box }) {
-  return (
-    <span className={`answer-mark${box ? ' is-box' : ''}`} aria-hidden="true">
-      <svg width="10" height="10" viewBox="0 0 10 10">
-        <path d="M2 5.2L4.2 7.4L8 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
-  )
-}
-
-function Option({ picture, selected, multi, suggested, sketch, business, onClick, children }) {
-  const role = multi ? 'checkbox' : 'radio'
-  if (!picture) {
-    return (
-      <button type="button" role={role} aria-checked={selected} className={`answer-chip${selected ? ' is-picked' : ''}`} onClick={onClick}>
-        <Mark box={multi} />
-        <span>{children}</span>
-        {suggested && <small className="answer-tip">Suggested</small>}
-      </button>
-    )
-  }
-  return (
-    <button type="button" role={role} aria-checked={selected} className={`answer-picture${selected ? ' is-picked' : ''}`} onClick={onClick}>
-      {sketch ? (
-        <Wireframe blocks={sketch.blocks} look={sketch.look} name={business} />
-      ) : (
-        <span className="answer-picture-blank" aria-hidden="true">
-          {/not sure|example/i.test(children) ? 'We will show you examples' : 'Tell us in a note'}
-        </span>
-      )}
-      <span className="answer-picture-label">
-        <Mark box={multi} />
-        <span>{children}</span>
-      </span>
-      {suggested && <small className="answer-tip is-over">Suggested</small>}
-    </button>
-  )
-}
 
 function QuestionCard({ index, total, question, answer, business, onChange }) {
   const picked = answer.picked ?? []

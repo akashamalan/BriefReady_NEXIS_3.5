@@ -1,4 +1,5 @@
 import Inbox from '@/components/Inbox'
+import Saved from '@/components/Saved'
 
 const LINKS = [
   { href: '#how-it-works', label: 'How it works' },
@@ -18,7 +19,8 @@ export default function TopNav({ onTryExample }) {
         <li>
           <button type="button" className="nav-cta" onClick={onTryExample}>Try an example</button>
         </li>
-        <li>
+        <li className="nav-icons">
+          <Saved />
           <Inbox />
         </li>
       </ul>

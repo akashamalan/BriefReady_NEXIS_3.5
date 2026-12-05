@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { privateLink, useInbox } from '@/lib/inbox'
+import AnswerStack from '@/components/AnswerStack'
+import { useInbox } from '@/lib/inbox'
 import { holdPageScroll } from '@/lib/smoothScroll'
 
 function timeAgo(time) {
@@ -30,30 +31,7 @@ function answersText(item) {
   return lines.join('\n').trim()
 }
 
-function PrivateLink() {
-  const [state, setState] = useState('')
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(privateLink())
-      setState('Copied')
-    } catch {
-      setState('Could not copy')
-    }
-    setTimeout(() => setState(''), 2000)
-  }
-  return (
-    <div className="private-link">
-      <div className="send-actions">
-        <a className="send-primary" href={privateLink()} target="_blank" rel="noreferrer">Open saved reviews</a>
-        <button type="button" className="send-quiet" onClick={copy}>{state || 'Copy private link'}</button>
-      </div>
-      <small>The link opens your reviews and answers on any device. Anyone who has it can read them.</small>
-    </div>
-  )
-}
-
 function Item({ item, onRemove }) {
-  const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
   async function copy(text) {
@@ -90,21 +68,11 @@ function Item({ item, onRemove }) {
       <div>
         <strong>{item.business || 'Your client'} answered</strong>
         <p>{answered} of {item.answers.length} questions answered</p>
+        <AnswerStack entry={item} />
         <div className="inbox-actions">
-          <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>{open ? 'Hide answers' : 'Show answers'}</button>
           <button type="button" onClick={() => copy(answersText(item))}>{copied ? 'Copied' : 'Copy answers'}</button>
           <button type="button" onClick={() => onRemove(item.id)}>Remove</button>
         </div>
-        {open && (
-          <ol className="inbox-answers">
-            {item.answers.map((pair, i) => (
-              <li key={i}>
-                <span>{pair.question}</span>
-                <b className={pair.answer ? '' : 'is-empty'}>{pair.answer || 'Not answered'}</b>
-              </li>
-            ))}
-          </ol>
-        )}
       </div>
       <time>{timeAgo(item.time)}</time>
     </li>
@@ -172,7 +140,6 @@ export default function Inbox() {
                   <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                 </button>
               </header>
-              <PrivateLink />
               <label className="notify-row">
                 <span>
                   Pop-up when a client answers

@@ -21,7 +21,7 @@ def test_answers_land_in_the_inbox(api):
     entries = api.get(f"/inbox/{SECRET}").json()["entries"]
     assert len(entries) == 1
     assert entries[0]["business"] == "Iron Pulse Gym"
-    assert entries[0]["answers"] == [{"question": "Pages?", "answer": "Classes"}]
+    assert [(a["question"], a["answer"]) for a in entries[0]["answers"]] == [("Pages?", "Classes")]
     later = api.get(f"/inbox/{SECRET}", params={"since": entries[0]["created"]}).json()["entries"]
     assert later == []
 

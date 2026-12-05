@@ -1215,6 +1215,7 @@ mark { padding: 0 0.15em; color: inherit; background: #fff0b3; border-radius: 4p
 .text-flip-word span { display: inline-block; animation: flip-in 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes flip-in { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
 
+.saved-brief { margin: 8px 0 0; font: inherit; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .private-link { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
 a.send-primary { text-decoration: none; }
 .shared-inbox { display: grid; gap: 14px; width: min(720px, 100% - 24px); margin: 0 auto; padding: 28px 0 48px; }
@@ -1229,3 +1230,44 @@ a.send-primary { text-decoration: none; }
 .shared-inbox li b { display: block; }
 .shared-inbox summary { cursor: pointer; font-weight: 500; }
 .shared-inbox pre { margin: 8px 0 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.nav-icons { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
+@media (max-width: 420px) {
+  .top-nav a { padding: 0 6px; }
+  .nav-cta { padding: 0 10px; }
+}
+
+/* Phones: the two header buttons sit one above the other, with room between them. */
+@media (max-width: 760px) {
+  .top-nav ul { align-items: flex-start; }
+  .nav-icons { flex-direction: column; gap: 12px; margin-left: 8px; }
+  .nav-icons .inbox-bell { margin-left: 0; }
+}
+
+/* Client choices: a small stack of cards, then a full page. */
+.saved-heading { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.saved-answer { padding: 14px; border: 1px solid var(--card-line); border-radius: 16px; }
+.saved-answer > strong { display: block; font-size: 14px; }
+.answer-stack { margin-top: 12px; }
+.stack-cards { position: relative; display: block; width: 100%; margin-bottom: 12px; padding: 0; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; }
+.stack-cards::before, .stack-cards::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: #fff; border: 1px solid var(--card-line); border-radius: 14px; box-shadow: 0 6px 14px -10px rgb(19 29 52 / 0.35); transition: transform 220ms ease; }
+.stack-cards::before { transform: translateY(10px) scale(0.9); }
+.stack-cards::after { transform: translateY(5px) scale(0.95); }
+.stack-cards:hover::before { transform: translateY(13px) scale(0.9) rotate(-1.5deg); }
+.stack-cards:hover::after { transform: translateY(7px) scale(0.95) rotate(1deg); }
+.stack-top { position: relative; z-index: 1; display: grid; gap: 8px; padding: 10px; background: #fff; border: 1px solid var(--card-line); border-radius: 14px; }
+.stack-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 360px; }
+.stack-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stack-chips span { max-width: 100%; padding: 4px 9px; overflow: hidden; font-size: 12px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; background: #f2f6ff; border: 1px solid rgb(26 86 219 / 0.35); border-radius: 8px; }
+.stack-open { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.stack-open b { color: var(--accent); white-space: nowrap; }
+.answer-view { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(160deg, #b8d3fa, #e8f0fd 45%, #f6f8fc); animation: overlay-in 240ms ease both; }
+.answer-view-inner { width: min(760px, 100% - 28px); margin: 0 auto; padding: 16px 0 40px; }
+.answer-view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 4px 20px; }
+.answer-view-head h2 { margin: 0 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.answer-view-head p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.answer-view .answer-chip:disabled, .answer-view .answer-picture:disabled { cursor: default; transform: none; }
+.answer-view .answer-chip:not(.is-picked), .answer-view .answer-picture:not(.is-picked) { opacity: 0.55; }
+.answer-view .answer-chip:not(.is-picked):hover, .answer-view .answer-picture:not(.is-picked):hover { border-color: var(--field-line); }
+.answer-written { margin: 14px 0 0; padding: 12px 14px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1.5px solid var(--message-line); border-radius: 12px; }
+.answer-written small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }

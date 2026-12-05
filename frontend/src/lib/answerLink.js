@@ -97,6 +97,18 @@ export function answerPairs(questions, answers) {
   return questions.map((question, i) => {
     const answer = answers[i] ?? {}
     const reply = [(answer.picked ?? []).join(', '), (answer.note ?? '').trim()].filter(Boolean).join('. ')
-    return { question: question.text.slice(0, 300), answer: reply.slice(0, 1200) }
+    // The rest is what the client saw and tapped, so the designer gets the same cards back.
+    return {
+      question: question.text.slice(0, 300),
+      answer: reply.slice(0, 1200),
+      gap: question.gap,
+      options: question.options,
+      picked: answer.picked ?? [],
+      note: (answer.note ?? '').trim().slice(0, 500),
+      multi: question.multi,
+      looks: question.looks,
+      sketches: question.sketches,
+      suggested: question.suggested,
+    }
   })
 }
