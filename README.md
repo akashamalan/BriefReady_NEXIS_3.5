@@ -4,7 +4,7 @@ Check a client's message before you build their website.
 
 Made by team NEXIS 3.5 (KG College of Arts and Science) for CodeAstra India 2026.
 
-**Live demo:** _not deployed yet_ (see [Deploy](#deploy))
+**Live demo:** https://brief-ready-nexis-3-5.vercel.app
 
 ## The problem
 
