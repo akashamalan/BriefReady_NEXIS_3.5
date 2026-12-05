@@ -43,3 +43,34 @@ def ask(request: AskRequest):
     except GroqError as error:
         raise HTTPException(502, f"AI call failed: {type(error).__name__}")
     return {"answer": completion.choices[0].message.content}
+
+
+class ReviewRequest(BaseModel):
+    text: str
+
+
+@app.post("/review")
+def review(req: ReviewRequest):
+    return {
+        "items": [
+            {"point": "Needs a website", "status": "confirmed", "quote": "I need a website"},
+            {"point": "Style is unclear", "status": "unclear", "quote": "modern"},
+            {"point": "Deadline is unclear", "status": "unclear", "quote": "quickly"},
+        ],
+        "dropped_count": 0,
+        "missing": ["Pages", "Features", "Content provider", "Definition of done", "Web address"],
+        "vague_words": [
+            {"word": "modern", "question": "Which websites do you think look modern?"},
+            {"word": "quickly", "question": "What date do you need it by?"},
+        ],
+        "readiness": "1 of 10 decisions confirmed",
+        "brief": {
+            "confirmed": ["Deliverable: a website"],
+            "to_be_confirmed": ["Pages", "Features", "Content", "Deadline"],
+        },
+        "deliverables": ["Website"],
+        "questions": [
+            {"text": "How many pages do you need?", "tag": "Blocker", "reason": "Cannot price it without this", "gap": "pages"},
+            {"text": "What date do you need it by?", "tag": "Blocker", "reason": "Quickly is not a date", "gap": "deadline"},
+        ],
+    }
