@@ -7,6 +7,7 @@ import InfoSections from '@/components/InfoSections'
 import { useToast } from '@/lib/toast'
 import TopNav from '@/components/TopNav'
 import SiteFooter from '@/components/SiteFooter'
+import ContainerTextFlip from '@/components/motion/ContainerTextFlip'
 import wordmark from '@/assets/briefready-wordmark.svg'
 import { requestReview } from '@/lib/api'
 import { backendType, clientTypeFromMaps } from '@/lib/businessTypes'
@@ -18,6 +19,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const EXAMPLE_MESSAGE =
   'Hi! We run a small café in Coimbatore and want a modern website quickly. ' +
   'Something simple that shows our menu and a few photos. Can you start next week?'
+
+const LEAD_WORDS = ['agreed', 'unclear', 'missing']
 
 const EMPTY_FORM = { text: '', clientType: '', presence: '', business: null, auto: {} }
 
@@ -92,7 +95,7 @@ export default function App() {
             <img src={wordmark} width="438" height="56" alt="BriefReady" />
           </h1>
           <p className="lead">
-            See what is agreed, <mark>unclear</mark> and missing in a client’s message,{' '}
+            See what is <ContainerTextFlip words={LEAD_WORDS} /> in a client’s message,{' '}
             <br className="lead-break" />
             and what to ask next.
           </p>
