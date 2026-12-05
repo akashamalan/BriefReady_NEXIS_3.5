@@ -3,8 +3,9 @@ import logging
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest
 from app.services import inbox as inbox_store
+from app.services import saved as saved_store
 from app.services.files import InvalidFile, read_pdf
 from app.services.ai import AIUnavailable
 from app.services.images import InvalidImage, read_image
@@ -79,6 +80,41 @@ def get_inbox(inbox: str, since: float = 0.0) -> InboxResponse | JSONResponse:
         return error_reply(422, str(error))
     except Exception:
         log.exception("Reading the inbox failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.post("/reviews", response_model=SavedReview, dependencies=[Depends(limit("save"))])
+def save_review(request: SaveReviewRequest) -> SavedReview | JSONResponse:
+    try:
+        entry = saved_store.save_review(request.inbox, request.id, request.business, request.message, request.brief, request.questions)
+        return SavedReview(**entry)
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Saving a review failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.get("/saved/{inbox}", response_model=SavedResponse)
+def get_saved(inbox: str) -> SavedResponse | JSONResponse:
+    try:
+        return SavedResponse(reviews=saved_store.read_reviews(inbox))
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Reading saved reviews failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.delete("/saved/{inbox}/{review_id}", response_model=None)
+def delete_saved(inbox: str, review_id: str) -> dict[str, bool] | JSONResponse:
+    try:
+        saved_store.delete_review(inbox, review_id)
+        return {"deleted": True}
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Deleting a saved review failed")
         return error_reply(500, UNEXPECTED_ERROR)
 
 

@@ -5,7 +5,8 @@ import { EXAMPLE_REVIEW } from '@/lib/exampleReview'
 import { useToast } from '@/lib/toast'
 import { createAnswerLink } from '@/lib/answerLink'
 import { businessKind } from '@/lib/sketches'
-import { addInboxItem, dropId } from '@/lib/inbox'
+import { addInboxItem, dropId, inboxId } from '@/lib/inbox'
+import { saveReview } from '@/lib/api'
 import { holdPageScroll, startBoxScroll } from '@/lib/smoothScroll'
 
 const GROW_MS = 460
@@ -36,9 +37,8 @@ function growFrames(card, full) {
   ]
 }
 
-function draftMessage(questions) {
-  const lines = questions.map((question, i) => `${i + 1}. ${question.text}`)
-  return ['Hi! Before I start, a few quick questions so I build exactly what you need:', '', ...lines, '', 'Thanks!'].join('\n')
+function shareMessage(link) {
+  return `Hi! Before I start, a few quick questions about your website. Tap your answers here: ${link}`
 }
 
 function Group({ tone, title, count, children }) {
@@ -161,14 +161,32 @@ export default function ReviewPanel({ review, loading }) {
   const drawerRef = useRef(null)
   const fullInnerRef = useRef(null)
   const toast = useToast()
+  const [saved, setSaved] = useState('')
 
   const isExample = !review && !loading
   const { message, result } = review ?? EXAMPLE_REVIEW
   const confirmed = result.items.filter((item) => item.status === 'confirmed')
   const unclear = result.items.filter((item) => item.status === 'unclear')
   const questions = edited.filter((question) => question.text.trim())
-  const draft = draftMessage(questions)
   const business = review?.business || result.business_name
+
+  // A real review is saved to the private inbox, and saved again shortly after an edit.
+  useEffect(() => {
+    if (!review) return undefined
+    const timer = setTimeout(() => {
+      saveReview({
+        inbox: inboxId(),
+        id: review.id,
+        business: (business || '').slice(0, 120),
+        message: review.message.slice(0, 12000),
+        brief: briefText(brief, business, review.result.missing).slice(0, 20000),
+        questions: edited.map((question) => question.text.trim()).filter(Boolean).slice(0, 20),
+      })
+        .then(() => setSaved('Saved to your private inbox. Open it from the bell.'))
+        .catch(() => setSaved('Not saved online. Copy the brief to keep it.'))
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [review, business, brief, edited])
 
   function openFull(withQuestions = false) {
     // A close that has not finished yet must not hold the reopened panel off screen.
@@ -258,15 +276,6 @@ export default function ReviewPanel({ review, loading }) {
 
   const briefAsText = () => briefText(brief, business, result.missing)
 
-  async function copyDraft() {
-    try {
-      await navigator.clipboard.writeText(draft)
-      toast({ tone: 'success', title: 'Questions copied', description: 'Paste them into your chat with the client.' })
-    } catch {
-      toast({ tone: 'error', title: 'Could not copy', description: 'Select the text and copy it by hand.' })
-    }
-  }
-
   async function copyText(text, success) {
     try {
       await navigator.clipboard.writeText(text)
@@ -291,7 +300,7 @@ export default function ReviewPanel({ review, loading }) {
         description: 'Send it to your client. When they press Send, their answers show up in your inbox.',
       })
     } catch {
-      toast({ tone: 'error', title: 'Could not make the link', description: 'Copy the questions as a message instead.' })
+      toast({ tone: 'error', title: 'Could not make the link', description: 'Check your connection and try again.' })
     }
   }
 
@@ -422,6 +431,8 @@ export default function ReviewPanel({ review, loading }) {
           )}
         </div>
 
+        {saved && <p className="review-none" role="status">{saved}</p>}
+
         <div className="send-panel">
           <div className="send-copy">
             <strong>Send the questions to your client</strong>
@@ -429,20 +440,22 @@ export default function ReviewPanel({ review, loading }) {
           </div>
           {link ? (
             <>
+              <p className="link-done" role="status">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                Link ready for {questions.length} {questions.length === 1 ? 'question' : 'questions'}. Now send it.
+              </p>
               <div className="link-field">
                 <input readOnly value={link} aria-label="Client link" onFocus={(event) => event.target.select()} />
-                <button type="button" onClick={copyLinkAgain}>{linkCopied ? 'Copied' : 'Copy'}</button>
+                <button type="button" onClick={copyLinkAgain}>{linkCopied ? 'Copied' : 'Copy link'}</button>
               </div>
-              <div className="link-meta">
-                <span>{questions.length} questions{business ? ` for ${business}` : ''}</span>
-                <a href={link} target="_blank" rel="noreferrer">Open client page</a>
-                <button type="button" onClick={copyDraft}>Copy as text</button>
+              <div className="send-actions">
+                <a className="send-quiet" href={`https://wa.me/?text=${encodeURIComponent(shareMessage(link))}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a className="send-quiet" href={`mailto:?subject=${encodeURIComponent('A few questions about your website')}&body=${encodeURIComponent(shareMessage(link))}`}>Email</a>
               </div>
             </>
           ) : (
             <div className="send-actions">
-              <button type="button" className="send-primary" onClick={makeLink}>Create client link</button>
-              <button type="button" className="send-quiet" onClick={copyDraft}>Copy as text</button>
+              <button type="button" className="send-primary" onClick={makeLink}>Create link</button>
             </div>
           )}
         </div>

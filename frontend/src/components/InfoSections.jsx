@@ -55,7 +55,7 @@ const STEPS = [
 const PROMISES = [
   {
     title: 'Messages are not kept',
-    text: 'No copy of messages, screenshots, PDFs or reviews is stored. Client answers wait 30 days for your inbox, then are deleted.',
+    text: 'Reviews (with the message and brief) and client answers are kept 30 days in your private inbox, then deleted. Screenshots and PDFs are not stored.',
     icon: <path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v10H5z" />,
   },
   {

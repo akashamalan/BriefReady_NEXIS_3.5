@@ -25,6 +25,19 @@ export function inboxId() {
   return id
 }
 
+// The private link opens a read-only page for this inbox on any device. It never changes that
+// device's own inbox, so a link from someone else cannot collect your reviews.
+const SHARED_PREFIX = '#inbox='
+
+export function privateLink() {
+  return `${location.origin}${location.pathname}${SHARED_PREFIX}${inboxId()}`
+}
+
+export function sharedSecret(hash = location.hash) {
+  const secret = hash.startsWith(SHARED_PREFIX) ? hash.slice(SHARED_PREFIX.length) : ''
+  return /^[A-Za-z0-9_-]{20,64}$/.test(secret) ? secret : ''
+}
+
 // Must match drop_id() in backend/app/services/inbox.py.
 export async function dropId() {
   if (crypto.subtle) {

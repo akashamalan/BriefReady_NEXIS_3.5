@@ -65,6 +65,21 @@ export async function readInbox(inbox, since = 0) {
   return (await response.json()).entries ?? []
 }
 
+export function saveReview(review) {
+  return post('/reviews', review)
+}
+
+export async function readSaved(inbox) {
+  const response = await fetch(`${API_URL}/saved/${encodeURIComponent(inbox)}`)
+  if (!response.ok) throw new Error(`Inbox error ${response.status}`)
+  return (await response.json()).reviews ?? []
+}
+
+export async function deleteSaved(inbox, id) {
+  const response = await fetch(`${API_URL}/saved/${encodeURIComponent(inbox)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error(`Inbox error ${response.status}`)
+}
+
 // Plain-http pages (a phone on Wi-Fi) have no crypto.subtle, so the server works out the drop id.
 export async function fetchDropId(secret) {
   const response = await fetch(`${API_URL}/drop/${encodeURIComponent(secret)}`)

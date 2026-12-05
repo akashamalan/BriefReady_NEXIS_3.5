@@ -19,6 +19,8 @@ def get_database():
         # MongoDB removes a document once the time in `expires` has passed.
         database.answers.create_index("expires", expireAfterSeconds=0)
         database.answers.create_index([("inbox", 1), ("created", -1)])
+        database.reviews.create_index("expires", expireAfterSeconds=0)
+        database.reviews.create_index([("inbox", 1), ("updated", -1)])
         database.limits.create_index("expires", expireAfterSeconds=0)
         _database = database
     return _database

@@ -6,12 +6,18 @@ import App from './App.jsx'
 import { ToastProvider } from './components/Toaster.jsx'
 import AnswerPage from './components/AnswerPage.jsx'
 import ScrollThumb from './components/ScrollThumb.jsx'
+import SharedInbox from './components/SharedInbox.jsx'
 import { isAnswerLink } from './lib/answerLink.js'
+import { sharedSecret } from './lib/inbox.js'
+
+const shared = sharedSecret()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {isAnswerLink() ? (
       <AnswerPage />
+    ) : shared ? (
+      <SharedInbox secret={shared} />
     ) : (
       <ToastProvider>
         <App />

@@ -56,7 +56,8 @@ export default function App() {
         attachments,
       })
       const message = form.text.trim() || `From ${attachments.map((item) => item.name).join(', ')}`
-      setReview({ result, message, business: form.business?.name ?? '' })
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+      setReview({ id, result, message, business: form.business?.name ?? '' })
     } catch (err) {
       toast({ tone: 'error', title: 'The review did not finish', description: err.message })
     } finally {

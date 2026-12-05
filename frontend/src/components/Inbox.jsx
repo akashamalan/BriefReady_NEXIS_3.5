@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useInbox } from '@/lib/inbox'
+import { privateLink, useInbox } from '@/lib/inbox'
 import { holdPageScroll } from '@/lib/smoothScroll'
 
 function timeAgo(time) {
@@ -28,6 +28,28 @@ function answersText(item) {
   const lines = [item.business ? `Answers from ${item.business}:` : 'Answers from your client:', '']
   item.answers.forEach((pair, i) => lines.push(`${i + 1}. ${pair.question}`, `   ${pair.answer || 'Not answered'}`, ''))
   return lines.join('\n').trim()
+}
+
+function PrivateLink() {
+  const [state, setState] = useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(privateLink())
+      setState('Copied')
+    } catch {
+      setState('Could not copy')
+    }
+    setTimeout(() => setState(''), 2000)
+  }
+  return (
+    <div className="private-link">
+      <div className="send-actions">
+        <a className="send-primary" href={privateLink()} target="_blank" rel="noreferrer">Open saved reviews</a>
+        <button type="button" className="send-quiet" onClick={copy}>{state || 'Copy private link'}</button>
+      </div>
+      <small>The link opens your reviews and answers on any device. Anyone who has it can read them.</small>
+    </div>
+  )
 }
 
 function Item({ item, onRemove }) {
@@ -144,12 +166,13 @@ export default function Inbox() {
               <header className="inbox-head">
                 <div>
                   <h2>Inbox</h2>
-                  <p>Answers from your clients land here. No sign-in, it is tied to this browser.</p>
+                  <p>Answers from your clients land here. No sign-in needed.</p>
                 </div>
                 <button ref={closeRef} type="button" className="inbox-close" onClick={close} aria-label="Close inbox">
                   <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                 </button>
               </header>
+              <PrivateLink />
               <label className="notify-row">
                 <span>
                   Pop-up when a client answers

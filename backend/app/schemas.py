@@ -146,3 +146,25 @@ class InboxEntry(BaseModel):
 
 class InboxResponse(BaseModel):
     entries: list[InboxEntry]
+
+
+class SaveReviewRequest(BaseModel):
+    inbox: str = Field(..., max_length=64)
+    id: str = Field(..., pattern=r"^[A-Za-z0-9_-]{6,40}$")
+    business: str = Field("", max_length=120)
+    message: str = Field("", max_length=12000)
+    brief: str = Field("", max_length=20000)
+    questions: list[str] = Field(default_factory=list, max_length=20)
+
+
+class SavedReview(BaseModel):
+    id: str
+    business: str
+    message: str
+    brief: str
+    questions: list[str]
+    updated: float
+
+
+class SavedResponse(BaseModel):
+    reviews: list[SavedReview]

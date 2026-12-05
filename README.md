@@ -20,6 +20,7 @@ client expected something else.
 4. Edit the brief and checklist, then copy or download it.
 5. Edit the questions and send them as a link. The client taps answers on their phone.
 6. Their answers appear in your inbox. No account is needed.
+7. Reviews are saved. A private inbox link opens them, with the answers, on any device.
 
 ## How it avoids inventing facts
 
@@ -44,7 +45,7 @@ Browser (React)  ──/api──>  FastAPI  ──>  AI services (Groq, then Go
    │                          │
    │                          ├──> checks in plain Python: quotes, checklist, vague words, brief
    │                          ├──> the business's public website (read for context)
-   │                          └──> MongoDB: client answers only, deleted after 30 days
+   │                          └──> MongoDB: reviews and client answers, deleted after 30 days
    └──> Google Maps (search and business details)
 ```
 
@@ -134,7 +135,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-138 automated tests. They use stand-ins for the AI services, so they spend no quota.
+143 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend
@@ -146,9 +147,10 @@ npm run build
 
 ## Privacy and security
 
-- Messages, screenshots, PDFs and reviews are not stored by BriefReady.
+- Screenshots and PDFs are not stored by BriefReady.
 - Text and images are sent to the AI service that answers. Free backup services may keep and use them.
-- Only client answers are stored (with the business name), for 30 days.
+- Each review (message, brief, questions) and client answers are stored for 30 days.
+- The private inbox link works like a password: anyone who has it can read the inbox.
 - Requests are limited per person. Only a hash of the address is kept, for at most a day.
 - Files are limited to 3 MB each, and 8 per message.
 - AI keys stay on the server. The Maps key is used in the browser and should be restricted to the site's address.
@@ -163,7 +165,8 @@ npm run build
 - Google Maps facts do not yet turn open questions into yes or no ones.
 - Changing questions does not update a link already sent; a new link is needed.
 - Free AI tiers can be slow, busy or out of quota.
-- The inbox belongs to one browser. Clearing browser data loses it.
+- There are no accounts. Clearing browser data loses the inbox unless you saved its private link.
+- Saved reviews can be read and deleted from the private link, but not edited again.
 
 ## Team and contributions
 

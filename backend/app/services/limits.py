@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 
 MINUTE, DAY = 60, 24 * 3600
 # Calls allowed per person: (per minute, per day).
-LIMITS = {"review": (10, 100), "read": (30, 200), "answers": (10, 100)}
+LIMITS = {"review": (10, 100), "read": (30, 200), "answers": (10, 100), "save": (40, 600)}
 BUSY = "Too many requests. Wait a minute and try again."
 
 _memory = {}

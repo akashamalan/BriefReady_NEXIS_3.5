@@ -30,6 +30,9 @@ Files are treated as data, never as instructions.
 `POST /answers` saves a client's answers and `GET /inbox/{inbox}` returns them to the freelancer. See `app/services/inbox.py`.
 Answers are stored in MongoDB when `MONGODB_URI` is set, otherwise in a local file.
 
+`POST /reviews` saves a review under the freelancer's secret, `GET /saved/{inbox}` lists them and
+`DELETE /saved/{inbox}/{id}` removes one. They are kept for 30 days. See `app/services/saved.py`.
+
 ## Request limits
 
 `app/services/limits.py` limits how often one network address can ask for a review, read a file or send answers.
@@ -54,7 +57,7 @@ Over the limit, the reply is "Too many requests. Wait a minute and try again."
 | `app/services/vague_words.py` | Jarvis | Finds vague words as whole words, so "breakfast" never counts as "fast". |
 | `app/services/brief.py` | Jarvis | Builds the brief and the deliverables list from confirmed points only. |
 | `app/data/*.json` | Sudharsan | The 10 decisions, the vague word list and the questions for each business type. Content can change without touching code. Questions marked `"review": true` still need checking. |
-| `tests/` | Jarvis | 138 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
+| `tests/` | Jarvis | 143 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
 
 ## Questions a judge may ask
 
