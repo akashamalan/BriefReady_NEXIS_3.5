@@ -1,17 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Background from '@/components/Background'
 import BriefForm from '@/components/BriefForm'
 import MapsDialog from '@/components/MapsDialog'
 import ReviewPanel from '@/components/ReviewPanel'
 import InfoSections from '@/components/InfoSections'
 import { useToast } from '@/lib/toast'
-import ContainerTextFlip from '@/components/motion/ContainerTextFlip'
 import TopNav from '@/components/TopNav'
 import SiteFooter from '@/components/SiteFooter'
 import wordmark from '@/assets/briefready-wordmark.svg'
 import { requestReview } from '@/lib/api'
 import { backendType, clientTypeFromMaps } from '@/lib/businessTypes'
 import { fetchBusinessDetails } from '@/lib/googleMaps'
+import { holdPageScroll, startPageScroll } from '@/lib/smoothScroll'
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -19,9 +19,7 @@ const EXAMPLE_MESSAGE =
   'Hi! We run a small café in Coimbatore and want a modern website quickly. ' +
   'Something simple that shows our menu and a few photos. Can you start next week?'
 
-const LEAD_WORDS = ['agreed', 'unclear', 'missing']
-
-const EMPTY_FORM = { text: '', clientType: '', presence: '', business: null }
+const EMPTY_FORM = { text: '', clientType: '', presence: '', business: null, auto: {} }
 
 export default function App() {
   const [form, setForm] = useState(EMPTY_FORM)
@@ -31,11 +29,17 @@ export default function App() {
   const [mapsOrigin, setMapsOrigin] = useState(null)
   const toast = useToast()
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (!form.text.trim()) {
+  useEffect(() => startPageScroll(), [])
+  useEffect(() => holdPageScroll(mapsOpen), [mapsOpen])
+
+  async function handleSubmit(attachments = [], fileCount = 0) {
+    if (!form.text.trim() && !attachments.length) {
       setReview(null)
-      toast({ tone: 'error', title: "Paste the client's message first.", description: 'Type it, paste it, or add screenshots of the chat.' })
+      toast({
+        tone: 'error',
+        title: fileCount ? 'Nothing could be read from your files.' : "Paste the client's message first.",
+        description: fileCount ? 'Type the message, or add clearer screenshots.' : 'Type it, paste it, or add screenshots, images or PDFs.',
+      })
       document.getElementById('message').focus()
       return
     }
@@ -46,10 +50,12 @@ export default function App() {
         clientType: form.clientType,
         presence: form.presence,
         business: form.business,
+        attachments,
       })
-      setReview({ result, message: form.text, business: form.business?.name ?? '' })
+      const message = form.text.trim() || `From ${attachments.map((item) => item.name).join(', ')}`
+      setReview({ result, message, business: form.business?.name ?? '' })
     } catch (err) {
-      toast({ tone: 'error', title: 'The review did not finish.', description: err.message })
+      toast({ tone: 'error', title: 'The review did not finish', description: err.message })
     } finally {
       setLoading(false)
     }
@@ -65,11 +71,12 @@ export default function App() {
     setForm((current) => ({
       ...current,
       business,
-      clientType: clientTypeFromMaps(business.primaryType) ?? current.clientType,
-      presence: business.website ? 'Shop and online' : current.presence || 'Offline only',
+      clientType: clientTypeFromMaps(business.primaryType, business.category) ?? 'Other',
+      presence: business.website ? 'Has a website' : 'Offline only',
+      auto: { clientType: true, presence: true },
     }))
     setMapsOpen(false)
-    toast({ tone: 'success', title: `${business.name} added.`, description: 'Details from Maps are marked as not confirmed.' })
+    toast({ tone: 'success', title: `${business.name} added`, description: 'Details from Maps are marked as not confirmed.' })
     fetchBusinessDetails(business)
       .then((details) => setForm((current) => (current.business?.id === business.id ? { ...current, business: details } : current)))
       .catch(() => {})
@@ -85,8 +92,8 @@ export default function App() {
             <img src={wordmark} width="438" height="56" alt="BriefReady" />
           </h1>
           <p className="lead">
-            See what is <ContainerTextFlip words={LEAD_WORDS} /> in a client’s message,
-            <br />
+            See what is agreed, <mark>unclear</mark> and missing in a client’s message,{' '}
+            <br className="lead-break" />
             and what to ask next.
           </p>
         </header>
@@ -101,7 +108,7 @@ export default function App() {
                 setMapsOrigin(event.currentTarget.getBoundingClientRect())
                 setMapsOpen(true)
               }}
-              onClearBusiness={() => setForm((current) => ({ ...current, business: null }))}
+              onClearBusiness={() => setForm((current) => ({ ...current, business: null, auto: {} }))}
               loading={loading}
             />
             <ReviewPanel key={loading ? 'loading' : review ? review.message : 'example'} review={review} loading={loading} />

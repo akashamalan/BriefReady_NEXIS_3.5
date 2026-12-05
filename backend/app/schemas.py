@@ -39,8 +39,14 @@ class BusinessInfo(BaseModel):
     reviews: list[MapsReview] = Field(default_factory=list, max_length=5)
 
 
+class Attachment(BaseModel):
+    name: str = Field("", max_length=120)
+    text: str = Field(..., max_length=6000)
+
+
 class ReviewRequest(BaseModel):
-    text: str
+    text: str = ""
+    attachments: list[Attachment] = Field(default_factory=list, max_length=10)
     business_type: str | None = None
     client_type: str | None = Field(None, max_length=60)
     presence: str | None = Field(None, max_length=60)
@@ -51,6 +57,10 @@ class ReviewRequest(BaseModel):
 
 class ImageRequest(BaseModel):
     image: str
+
+
+class FileRequest(BaseModel):
+    file: str
 
 
 class ImageText(BaseModel):
@@ -82,8 +92,21 @@ class Question(BaseModel):
     reason: str
     gap: str
     options: list[str] = Field(default_factory=list)
+    looks: list[str] = Field(default_factory=list)
+    sketches: list[list[str]] = Field(default_factory=list)
+    suggested: int = -1
+    why: str = ""
 
     _check_gap = field_validator("gap")(known_decision)
+
+
+class Insight(BaseModel):
+    what_it_is: str
+    known_for: list[str] = Field(default_factory=list)
+    customers_love: list[str] = Field(default_factory=list)
+    complaints: list[str] = Field(default_factory=list)
+    website: str = ""
+    idea: str = ""
 
 
 class ReviewResponse(BaseModel):
@@ -97,5 +120,29 @@ class ReviewResponse(BaseModel):
     deliverables: list[str]
     questions: list[Question]
     about: str = ""
+    insight: Insight | None = None
+    business_name: str = ""
 
     _check_business_type = field_validator("business_type")(known_business_type)
+
+
+class AnswerItem(BaseModel):
+    question: str = Field(..., max_length=300)
+    answer: str = Field("", max_length=1200)
+
+
+class AnswersRequest(BaseModel):
+    inbox: str = Field(..., max_length=64)
+    business: str = Field("", max_length=120)
+    answers: list[AnswerItem] = Field(..., min_length=1, max_length=20)
+
+
+class InboxEntry(BaseModel):
+    id: str
+    business: str
+    answers: list[AnswerItem]
+    created: float
+
+
+class InboxResponse(BaseModel):
+    entries: list[InboxEntry]

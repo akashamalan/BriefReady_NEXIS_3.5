@@ -18,11 +18,22 @@ code decides what is true.
 
 If the freelancer picked a client type, it is sent as `business_type` and used for the questions instead of the AI's guess.
 
-## Screenshots of a chat
+## Screenshots and PDFs
 
-`POST /read-image` takes one image as a data URL. `images.py` checks it is a real PNG, JPG, WebP or GIF under 4 MB,
-then `ai.py` asks a vision model (`qwen/qwen3.8-27b`) to copy the words exactly. The text goes into the message box,
-where the freelancer can check it before running the review. The picture is treated as data, never as instructions.
+`POST /read-image` takes one image as a data URL. `images.py` checks it is a real PNG, JPG, WebP or GIF under 3 MB,
+then a vision model copies the words, or describes a picture that is not a chat. `POST /read-file` reads the text
+of a PDF. This happens when Review is pressed, and the text joins the message marked with the file's name.
+Files are treated as data, never as instructions.
+
+## Client answers
+
+`POST /answers` saves a client's answers and `GET /inbox/{inbox}` returns them to the freelancer. See `app/services/inbox.py`.
+Answers are stored in MongoDB when `MONGODB_URI` is set, otherwise in a local file.
+
+## Request limits
+
+`app/services/limits.py` limits how often one network address can ask for a review, read a file or send answers.
+Over the limit, the reply is "Too many requests. Wait a minute and try again."
 
 ## Each file in one line
 
@@ -35,13 +46,15 @@ where the freelancer can check it before running the review. The picture is trea
 | `app/services/quote_check.py` | Akash | The honesty check. Keeps a point only if its quote really appears in the message, ignoring capitals, spaces and curly quotes. |
 | `app/services/pipeline.py` | Akash | Joins every part in order, from the cleaned message to the final answer. |
 | `app/services/images.py` | Akash | Checks an uploaded screenshot and returns the words the vision model copied from it. |
-| `app/routes/review.py` | Jarvis | The web addresses `/health`, `/review` and `/read-image`, and the error messages people see. |
+| `app/routes/review.py` | Jarvis | The web addresses and the error messages people see. |
+| `app/services/keys.py`, `providers.py` | Akash | Takes turns between AI keys and falls back to Google Gemini, then OpenRouter. |
+| `app/services/inbox.py`, `files.py` | Jarvis | Stores client answers for 30 days, and reads PDFs. |
 | `app/schemas.py` | Jarvis | The fixed shape of the answer. Rejects any unknown status, decision, tag or business type. |
 | `app/services/checklist.py` | Jarvis | The 10 decisions, the Missing list, the "X of 10 decisions confirmed" count and the questions. |
 | `app/services/vague_words.py` | Jarvis | Finds vague words as whole words, so "breakfast" never counts as "fast". |
 | `app/services/brief.py` | Jarvis | Builds the brief and the deliverables list from confirmed points only. |
 | `app/data/*.json` | Sudharsan | The 10 decisions, the vague word list and the questions for each business type. Content can change without touching code. Questions marked `"review": true` still need checking. |
-| `tests/` | Jarvis | 90 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
+| `tests/` | Jarvis | 138 automatic checks. They use a stand-in for the AI, so they never spend the AI quota. |
 
 ## Questions a judge may ask
 
@@ -68,4 +81,4 @@ Run these from the `backend` folder:
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-The AI key goes in `backend/.env` as `AI_KEYS=your_key`. Several keys can be separated by commas, ready for key rotation later.
+The AI keys go in `backend/.env` on one line, `AI_KEYS=key1,key2,key3` (commas, no spaces). The app tells the service from how a key starts: `gsk_` is Groq, `AQ.` or `AIza` is Google Gemini, `sk-or-` is OpenRouter. Groq is used first, and several Groq keys take turns (`app/services/keys.py`). A Groq key that is nearly out of tokens or requests rests until it resets. When no Groq key can answer, `app/services/providers.py` asks Google Gemini, then OpenRouter. Each backup has a short list of models, tried in order. Free backup services may keep and use what is sent to them, and the Privacy section on the site says so.

@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
-export default function Select({ label, value, options, placeholder, onChange }) {
+export default function Select({ label, value, options, placeholder, onChange, auto = false }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -66,11 +66,14 @@ export default function Select({ label, value, options, placeholder, onChange })
 
   return (
     <div className="field" ref={rootRef}>
-      <span className="field-label" id={`${id}-label`}>{label}</span>
+      <span className="field-label" id={`${id}-label`}>
+        {label}
+        {auto && value && <small className="field-auto">From Maps</small>}
+      </span>
       <button
         ref={buttonRef}
         type="button"
-        className={`select-button${open ? ' is-open' : ''}`}
+        className={`select-button${open ? ' is-open' : ''}${auto && value ? ' is-auto' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={`${id}-label ${id}-value`}

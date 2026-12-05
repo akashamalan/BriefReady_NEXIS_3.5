@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app import config
 from app.routes.review import router
+from app.services.limits import TooManyRequests
 
 app = FastAPI(title="BriefReady API")
 
@@ -26,6 +27,11 @@ def bad_request(request, error):
     else:
         message = 'Send JSON with a text field, for example {"text": "I need a website"}.'
     return JSONResponse(status_code=422, content={"error": message})
+
+
+@app.exception_handler(TooManyRequests)
+def too_many(request, error):
+    return JSONResponse(status_code=429, content={"error": str(error)})
 
 
 app.include_router(router)

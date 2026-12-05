@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import BriefEditor, { EditLine, RemoveButton } from '@/components/BriefEditor'
+import { briefText, downloadText, startBrief } from '@/lib/brief'
 import { EXAMPLE_REVIEW } from '@/lib/exampleReview'
 import { useToast } from '@/lib/toast'
 import { createAnswerLink } from '@/lib/answerLink'
+import { businessKind } from '@/lib/sketches'
+import { addInboxItem, dropId } from '@/lib/inbox'
+import { holdPageScroll, startBoxScroll } from '@/lib/smoothScroll'
 
 const GROW_MS = 460
 const SHRINK_MS = 340
@@ -62,6 +67,70 @@ function ItemList({ items }) {
   )
 }
 
+function InsightList({ title, items, tone }) {
+  if (!items?.length) return null
+  return (
+    <div className={`insight-list tone-${tone}`}>
+      <h4>{title}</h4>
+      <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
+    </div>
+  )
+}
+
+const INTRO_STEPS = [
+  ['Paste the message', 'Type it, paste it, or add screenshots of the chat.'],
+  ['Add the business', 'Optional. Find it on Google Maps so the review knows who they are.'],
+  ['Press Review', 'See what is clear, what is vague and what is missing.'],
+  ['Send the questions', 'Your client gets a link with simple choices and drawings.'],
+]
+
+function ReviewIntro() {
+  return (
+    <aside className="card review-panel review-intro" aria-label="How the review works">
+      <p className="intro-kicker">Your review shows up here</p>
+      <h2>Know what to ask before you start building</h2>
+      <ol className="intro-steps">
+        {INTRO_STEPS.map(([title, text], i) => (
+          <li key={title} style={{ '--i': i }}>
+            <span aria-hidden="true">{i + 1}</span>
+            <div>
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="intro-legend" aria-label="What the review sorts">
+        <span className="tone-confirmed">Confirmed</span>
+        <span className="tone-unclear">Unclear</span>
+        <span className="tone-missing">Missing</span>
+      </div>
+    </aside>
+  )
+}
+
+function BusinessInsight({ insight, full }) {
+  return (
+    <section className={`insight${full ? ' is-full' : ''}`} aria-label="About this business">
+      <small>From Google Maps, reviews and their website · not confirmed by the client</small>
+      <p className="insight-what">{insight.what_it_is}</p>
+      {insight.known_for.length > 0 && (
+        <div className="insight-chips" aria-label="Known for">
+          {insight.known_for.map((item) => <span key={item}>{item}</span>)}
+        </div>
+      )}
+      {full && (
+        <div className="insight-grid">
+          <InsightList title="Customers love" items={insight.customers_love} tone="good" />
+          <InsightList title="Customers complain about" items={insight.complaints} tone="bad" />
+        </div>
+      )}
+      {full && insight.website && <p className="insight-note"><b>Their website now:</b> {insight.website}</p>}
+      {insight.idea && <p className="insight-note"><b>Idea for the new site:</b> {insight.idea}</p>}
+    </section>
+  )
+}
+
 function WindowButton({ label, onClick, children, buttonRef }) {
   return (
     <button ref={buttonRef} type="button" className="window-button" aria-label={label} title={label} onClick={onClick}>
@@ -80,19 +149,30 @@ export default function ReviewPanel({ review, loading }) {
   const [full, setFull] = useState(null)
   const [showQuestions, setShowQuestions] = useState(false)
   const [link, setLink] = useState('')
+  const [linkCopied, setLinkCopied] = useState(false)
+  const [brief, setBrief] = useState(() => startBrief((review ?? EXAMPLE_REVIEW).result))
+  const [edited, setEdited] = useState(() => (review ?? EXAMPLE_REVIEW).result.questions.map((question, i) => ({ ...question, id: i })))
+  const [linkOutdated, setLinkOutdated] = useState(false)
+  const briefRef = useRef(null)
+  const scrollToBrief = useRef(false)
   const cardRef = useRef(null)
   const fullRef = useRef(null)
   const closeRef = useRef(null)
   const drawerRef = useRef(null)
+  const fullInnerRef = useRef(null)
   const toast = useToast()
 
   const isExample = !review && !loading
   const { message, result } = review ?? EXAMPLE_REVIEW
   const confirmed = result.items.filter((item) => item.status === 'confirmed')
   const unclear = result.items.filter((item) => item.status === 'unclear')
-  const draft = draftMessage(result.questions)
+  const questions = edited.filter((question) => question.text.trim())
+  const draft = draftMessage(questions)
+  const business = review?.business || result.business_name
 
   function openFull(withQuestions = false) {
+    // A close that has not finished yet must not hold the reopened panel off screen.
+    fullRef.current?.getAnimations().forEach((animation) => animation.cancel())
     setShowQuestions(withQuestions)
     setFull({ closing: false, toQuestions: withQuestions })
   }
@@ -126,6 +206,17 @@ export default function ReviewPanel({ review, loading }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Boolean(full)])
 
+  const isOpen = Boolean(full)
+  useEffect(() => {
+    if (!isOpen) return undefined
+    holdPageScroll(true)
+    const stopBox = startBoxScroll(fullRef.current, fullInnerRef.current)
+    return () => {
+      stopBox()
+      holdPageScroll(false)
+    }
+  }, [isOpen])
+
   useEffect(() => {
     if (!full) return
     const closeOnEscape = (event) => {
@@ -135,12 +226,44 @@ export default function ReviewPanel({ review, loading }) {
     return () => document.removeEventListener('keydown', closeOnEscape)
   })
 
+  useEffect(() => {
+    if (!full || !scrollToBrief.current) return undefined
+    scrollToBrief.current = false
+    const timer = setTimeout(() => briefRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), GROW_MS)
+    return () => clearTimeout(timer)
+  }, [full])
+
+  if (isExample) return <ReviewIntro />
+
+  // A link carries the questions inside it, so changing them means making a new one.
+  function changeQuestions(next) {
+    setEdited(next)
+    if (link) {
+      setLink('')
+      setLinkOutdated(true)
+    }
+  }
+
+  const updateQuestion = (id, patch) => changeQuestions(edited.map((question) => (question.id === id ? { ...question, ...patch } : question)))
+
+  function addQuestion() {
+    const id = edited.reduce((top, question) => Math.max(top, question.id), -1) + 1
+    changeQuestions([...edited, { id, text: '', tag: 'Important', reason: 'Added by you.', gap: '', options: [], added: true }])
+  }
+
+  function editBrief() {
+    scrollToBrief.current = true
+    openFull()
+  }
+
+  const briefAsText = () => briefText(brief, business, result.missing)
+
   async function copyDraft() {
     try {
       await navigator.clipboard.writeText(draft)
-      toast({ tone: 'success', title: 'Questions copied.', description: 'Paste them into your chat with the client.' })
+      toast({ tone: 'success', title: 'Questions copied', description: 'Paste them into your chat with the client.' })
     } catch {
-      toast({ tone: 'error', title: 'Could not copy.', description: 'Select the text and copy it by hand.' })
+      toast({ tone: 'error', title: 'Could not copy', description: 'Select the text and copy it by hand.' })
     }
   }
 
@@ -149,20 +272,36 @@ export default function ReviewPanel({ review, loading }) {
       await navigator.clipboard.writeText(text)
       toast({ tone: 'success', ...success })
     } catch {
-      toast({ tone: 'error', title: 'Could not copy.', description: 'Select the text and copy it by hand.' })
+      toast({ tone: 'error', title: 'Could not copy', description: 'Select the text and copy it by hand.' })
     }
   }
 
   async function makeLink() {
+    if (!questions.length) {
+      toast({ tone: 'error', title: 'No questions to send', description: 'Add a question first.' })
+      return
+    }
     try {
-      const made = link || (await createAnswerLink({ business: review?.business, questions: result.questions }))
+      const made = link || (await createAnswerLink({ business, kind: businessKind(result.business_type), questions, inbox: await dropId() }))
+      if (!link) addInboxItem({ id: `link-${made.slice(-24)}`, kind: 'link', business, count: questions.length, link: made })
       setLink(made)
+      setLinkOutdated(false)
       await copyText(made, {
-        title: 'Link copied.',
-        description: 'Send it to your client. Their answers come back as a message you can paste here.',
+        title: 'Link copied',
+        description: 'Send it to your client. When they press Send, their answers show up in your inbox.',
       })
     } catch {
-      toast({ tone: 'error', title: 'Could not make the link.', description: 'Copy the questions as a message instead.' })
+      toast({ tone: 'error', title: 'Could not make the link', description: 'Copy the questions as a message instead.' })
+    }
+  }
+
+  async function copyLinkAgain() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 1800)
+    } catch {
+      toast({ tone: 'error', title: 'Could not copy', description: 'Select the link and copy it by hand.' })
     }
   }
 
@@ -177,12 +316,14 @@ export default function ReviewPanel({ review, loading }) {
     const questionsOpen = inFull && showQuestions
     return (
       <div className="review-body">
-        {result.about && (
+        {result.insight ? (
+          <BusinessInsight insight={result.insight} full={inFull} />
+        ) : result.about ? (
           <div className="review-about">
-            <small>About this business · from Maps and their website</small>
+            <small>About this business · not confirmed by the client</small>
             <p>{result.about}</p>
           </div>
-        )}
+        ) : null}
 
         <div className="review-quote">
           <small>Client’s message</small>
@@ -217,20 +358,28 @@ export default function ReviewPanel({ review, loading }) {
                   </ul>
                 ) : <p className="review-none">None found.</p>}
               </section>
-              <section>
-                <h3>Brief so far</h3>
-                <ul className="review-list">
-                  {result.brief.confirmed.map((line) => <li key={line}>{line}</li>)}
-                </ul>
-                <p className="review-none">To be confirmed: {result.brief.to_be_confirmed.join(', ') || 'nothing'}.</p>
-              </section>
-              <section>
-                <h3>Deliverables</h3>
-                <p className="review-missing">{result.deliverables.join(' · ') || 'None confirmed yet.'}</p>
-              </section>
             </div>
           )}
         </div>
+
+        {inFull ? (
+          <div ref={briefRef}>
+            <BriefEditor
+              brief={brief}
+              notMentioned={result.missing}
+              onChange={setBrief}
+              onCopy={() => copyText(briefAsText(), { title: 'Brief copied', description: 'Paste it into a document or a message.' })}
+              onDownload={() => downloadText('project-brief.txt', briefAsText())}
+            />
+          </div>
+        ) : (
+          <button type="button" className="questions-toggle" onClick={editBrief}>
+            <span>Edit and copy the brief</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 5V2h3M10 5V2H7M2 7v3h3M10 7v3H7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
 
         <div ref={inFull ? drawerRef : null} className={`questions-drawer${questionsOpen ? ' is-open' : ''}`}>
           <button
@@ -239,7 +388,7 @@ export default function ReviewPanel({ review, loading }) {
             aria-expanded={questionsOpen}
             onClick={() => (inFull ? setShowQuestions((open) => !open) : openFull(true))}
           >
-            <span>{questionsOpen ? 'Hide questions' : `Write ${result.questions.length} questions to send`}</span>
+            <span>{questionsOpen ? 'Hide questions' : `Edit ${questions.length} questions to send`}</span>
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
               {inFull
                 ? <path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -250,39 +399,58 @@ export default function ReviewPanel({ review, loading }) {
             <div className="questions-content">
               <div>
                 <ol className="question-list">
-                  {result.questions.map((question, i) => (
-                    <li key={`${i}-${question.gap}`} style={{ '--i': i }}>
+                  {edited.map((question, i) => (
+                    <li key={question.id} style={{ '--i': i }}>
                       <span className={`question-tag tag-${question.tag.replace(' ', '-').toLowerCase()}`}>{question.tag}</span>
-                      <strong>{question.text}</strong>
+                      <div className="question-edit">
+                        <EditLine value={question.text} label={`Question ${i + 1}`} placeholder="Type your question" autoFocus={question.added && !question.text} onChange={(text) => updateQuestion(question.id, { text })} />
+                        <RemoveButton label={`Remove question ${i + 1}`} onClick={() => changeQuestions(edited.filter((other) => other.id !== question.id))} />
+                      </div>
                       <p>{question.reason}</p>
+                      {question.options?.length > 0 && (
+                        <p className="question-choices">
+                          Client can tap: {question.options.join(' · ')}
+                          <button type="button" onClick={() => updateQuestion(question.id, { options: [], looks: [], sketches: [], suggested: -1, why: '' })}>Remove choices</button>
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ol>
-                {!isExample && (
-                  <div className="question-actions">
-                    <button type="button" className="copy-button" onClick={makeLink}>
-                      {link ? 'Copy the link again' : 'Create a link for your client'}
-                    </button>
-                    <button type="button" className="copy-button is-quiet" onClick={copyDraft}>Copy as a message</button>
-                  </div>
-                )}
-                {!isExample && link && (
-                  <div className="answer-link">
-                    <input readOnly value={link} aria-label="Link for your client" onFocus={(event) => event.target.select()} />
-                    <a href={link} target="_blank" rel="noreferrer">Preview</a>
-                  </div>
-                )}
+                {edited.length < 20 && <button type="button" className="edit-add" onClick={addQuestion}>Add a question</button>}
               </div>
             </div>
           )}
         </div>
 
-        {isExample && <p className="review-foot">An example only. Your review uses your client’s actual words.</p>}
+        <div className="send-panel">
+          <div className="send-copy">
+            <strong>Send the questions to your client</strong>
+            <span>{linkOutdated ? 'You changed the questions. Create a new link, the old one still shows the old ones.' : 'They open a link and tap their answers on their phone. No sign-up.'}</span>
+          </div>
+          {link ? (
+            <>
+              <div className="link-field">
+                <input readOnly value={link} aria-label="Client link" onFocus={(event) => event.target.select()} />
+                <button type="button" onClick={copyLinkAgain}>{linkCopied ? 'Copied' : 'Copy'}</button>
+              </div>
+              <div className="link-meta">
+                <span>{questions.length} questions{business ? ` for ${business}` : ''}</span>
+                <a href={link} target="_blank" rel="noreferrer">Open client page</a>
+                <button type="button" onClick={copyDraft}>Copy as text</button>
+              </div>
+            </>
+          ) : (
+            <div className="send-actions">
+              <button type="button" className="send-primary" onClick={makeLink}>Create client link</button>
+              <button type="button" className="send-quiet" onClick={copyDraft}>Copy as text</button>
+            </div>
+          )}
+        </div>
       </div>
     )
   }
 
-  const title = isExample ? 'Example review' : loading ? 'Reviewing…' : 'Your review'
+  const title = loading ? 'Reviewing…' : 'Your review'
 
   return (
     <>
@@ -294,7 +462,6 @@ export default function ReviewPanel({ review, loading }) {
       >
         <header className="review-head">
           <h2 id="review-title" className="card-title">{title}</h2>
-          {isExample && <span className="review-badge">Illustrative</span>}
           <div className="window-controls">
             <WindowButton label={minimised ? 'Expand' : 'Minimise'} onClick={() => setMinimised((min) => !min)}>
               {minimised ? <path d="M3 5.5L7 9.5L11 5.5" /> : <path d="M3 7h8" />}
@@ -322,14 +489,15 @@ export default function ReviewPanel({ review, loading }) {
         <>
           <div className={`review-backdrop${full.closing ? ' is-closing' : ''}`} onClick={closeFull} aria-hidden="true" />
           <section ref={fullRef} className="card review-panel is-max" role="dialog" aria-modal="true" aria-label={title}>
+            <div ref={fullInnerRef} className="full-inner">
             <header className="review-head">
               <h2 className="card-title">{title}</h2>
-              {isExample && <span className="review-badge">Illustrative</span>}
               <div className="window-controls">
                 <WindowButton buttonRef={closeRef} label="Exit full view" onClick={closeFull}>{SHRINK_ICON}</WindowButton>
               </div>
             </header>
             {renderBody(true)}
+            </div>
           </section>
         </>
       )}

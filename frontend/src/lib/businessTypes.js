@@ -23,7 +23,7 @@ export function backendType(label) {
 const MAPS_TYPE_RULES = [
   [/restaurant|cafe|coffee|bakery|bar$|food|meal|dessert|juice|tea_house/, 'Café or restaurant'],
   [/hospital|clinic|doctor|dentist|dental|pharmacy|physiotherap|medical|health/, 'Clinic or hospital'],
-  [/salon|spa|barber|beauty|nail|makeup/, 'Salon or spa'],
+  [/salon|spa|barber|beauty|nail|makeup|tattoo|piercing/, 'Salon or spa'],
   [/gym|fitness|yoga|sports_club|sports_coaching/, 'Gym or fitness'],
   [/school|university|college|academy|coaching|tutor|preschool|library/, 'School or coaching'],
   [/lodging|hotel|resort|hostel|guest_house|motel|inn$|bed_and_breakfast/, 'Hotel or stay'],
@@ -33,8 +33,12 @@ const MAPS_TYPE_RULES = [
   [/corporate_office|company|consultant|agency|lawyer|accounting|insurance/, 'Company'],
 ]
 
-export function clientTypeFromMaps(primaryType) {
-  if (!primaryType) return null
-  const rule = MAPS_TYPE_RULES.find(([pattern]) => pattern.test(primaryType))
-  return rule ? rule[1] : null
+// Uses the Maps type id first, such as "tattoo_shop", then its display name, such as "Tattoo shop".
+export function clientTypeFromMaps(primaryType, category = '') {
+  for (const text of [primaryType, category.toLowerCase().replace(/\s+/g, '_')]) {
+    if (!text) continue
+    const rule = MAPS_TYPE_RULES.find(([pattern]) => pattern.test(text))
+    if (rule) return rule[1]
+  }
+  return null
 }

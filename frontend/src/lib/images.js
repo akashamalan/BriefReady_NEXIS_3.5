@@ -21,3 +21,17 @@ export async function shrinkImage(file) {
 export function imagesFrom(fileList) {
   return Array.from(fileList ?? []).filter((file) => file.type.startsWith('image/'))
 }
+
+// Images and PDFs a freelancer can attach to the client's message.
+export function filesFrom(fileList) {
+  return Array.from(fileList ?? []).filter((file) => file.type.startsWith('image/') || file.type === 'application/pdf')
+}
+
+export function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('That file could not be opened.'))
+    reader.readAsDataURL(file)
+  })
+}

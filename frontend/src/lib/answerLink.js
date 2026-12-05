@@ -23,13 +23,20 @@ function canMulti(question) {
   return MULTI_GAPS.has(question.gap) && !question.options.some((option) => /^(both|neither|yes|no)\b/i.test(option))
 }
 
-export async function createAnswerLink({ business, questions }) {
+export async function createAnswerLink({ business, kind, questions, inbox }) {
   const payload = {
     v: 1,
+    i: inbox || '',
     b: business || '',
+    k: kind || '',
     q: questions.map((question) => ({
       t: question.text,
+      g: question.gap ?? '',
       o: question.options ?? [],
+      l: question.looks ?? [],
+      s: question.sketches ?? [],
+      p: question.suggested ?? -1,
+      w: question.why ?? '',
       m: canMulti({ gap: question.gap, options: question.options ?? [] }) ? 1 : 0,
     })),
   }
@@ -52,10 +59,19 @@ export async function readAnswerLink(hash = location.hash) {
   if (!Array.isArray(data.q) || !data.q.length) throw new Error('no questions')
   return {
     business: typeof data.b === 'string' ? data.b.slice(0, 120) : '',
+    kind: typeof data.k === 'string' ? data.k.slice(0, 20) : '',
+    inbox: typeof data.i === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(data.i) ? data.i : '',
     questions: data.q.slice(0, 20).map((question) => ({
       text: String(question.t ?? '').slice(0, 300),
+      gap: String(question.g ?? '').slice(0, 40),
       options: Array.isArray(question.o) ? question.o.slice(0, 10).map((option) => String(option).slice(0, 80)) : [],
       multi: question.m === 1,
+      looks: Array.isArray(question.l) ? question.l.slice(0, 10).map((look) => String(look).slice(0, 20)) : [],
+      sketches: Array.isArray(question.s)
+        ? question.s.slice(0, 10).map((blocks) => (Array.isArray(blocks) ? blocks.slice(0, 6).map((block) => String(block).slice(0, 20)) : []))
+        : [],
+      suggested: Number.isInteger(question.p) ? question.p : -1,
+      why: String(question.w ?? '').slice(0, 140),
     })),
   }
 }
@@ -74,4 +90,13 @@ export function answersMessage(business, questions, answers) {
   })
   if (skipped.length) lines.push(`Not answered yet: question${skipped.length > 1 ? 's' : ''} ${skipped.join(', ')}.`)
   return lines.join('\n').trim()
+}
+
+// The same answers as pairs, for saving them to the freelancer's inbox.
+export function answerPairs(questions, answers) {
+  return questions.map((question, i) => {
+    const answer = answers[i] ?? {}
+    const reply = [(answer.picked ?? []).join(', '), (answer.note ?? '').trim()].filter(Boolean).join('. ')
+    return { question: question.text.slice(0, 300), answer: reply.slice(0, 1200) }
+  })
 }

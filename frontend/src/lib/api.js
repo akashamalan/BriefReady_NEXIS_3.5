@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
+// In development Vite passes /api to the backend, so the app also works from a phone on the same Wi-Fi.
+const API_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/+$/, '')
 
 const OFFLINE_MESSAGE = 'Could not reach the server. Check that the backend is running, then try again.'
 
@@ -34,8 +35,9 @@ function businessPayload(business) {
   }
 }
 
-export function requestReview(text, businessType, { clientType, presence, business } = {}) {
+export function requestReview(text, businessType, { clientType, presence, business, attachments } = {}) {
   const payload = { text }
+  if (attachments?.length) payload.attachments = attachments
   if (businessType) payload.business_type = businessType
   if (clientType) payload.client_type = clientType
   if (presence) payload.presence = presence
@@ -46,4 +48,26 @@ export function requestReview(text, businessType, { clientType, presence, busine
 export async function readImageText(dataUrl) {
   const { text } = await post('/read-image', { image: dataUrl })
   return text
+}
+
+export async function readFileText(dataUrl) {
+  const { text } = await post('/read-file', { file: dataUrl })
+  return text
+}
+
+export function sendAnswers(inbox, business, answers) {
+  return post('/answers', { inbox, business, answers })
+}
+
+export async function readInbox(inbox, since = 0) {
+  const response = await fetch(`${API_URL}/inbox/${encodeURIComponent(inbox)}?since=${since}`)
+  if (!response.ok) throw new Error(`Inbox error ${response.status}`)
+  return (await response.json()).entries ?? []
+}
+
+// Plain-http pages (a phone on Wi-Fi) have no crypto.subtle, so the server works out the drop id.
+export async function fetchDropId(secret) {
+  const response = await fetch(`${API_URL}/drop/${encodeURIComponent(secret)}`)
+  if (!response.ok) throw new Error(`Inbox error ${response.status}`)
+  return (await response.json()).drop
 }

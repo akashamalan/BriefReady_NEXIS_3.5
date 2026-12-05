@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { imagesFrom } from '@/lib/images'
+import { filesFrom } from '@/lib/images'
 
 const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
 
@@ -39,7 +39,7 @@ export function useDropZone(onDropImages) {
       event.preventDefault()
       depth.current = 0
       setActive(false)
-      const images = imagesFrom(event.dataTransfer.files)
+      const images = filesFrom(event.dataTransfer.files)
       if (images.length) onDropImages(images)
     },
   }

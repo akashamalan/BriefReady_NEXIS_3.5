@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.jsx'
 import { ToastProvider } from './components/Toaster.jsx'
 import AnswerPage from './components/AnswerPage.jsx'
+import ScrollThumb from './components/ScrollThumb.jsx'
 import { isAnswerLink } from './lib/answerLink.js'
 
 createRoot(document.getElementById('root')).render(
@@ -16,5 +17,6 @@ createRoot(document.getElementById('root')).render(
         <App />
       </ToastProvider>
     )}
+    <ScrollThumb />
   </StrictMode>,
 )

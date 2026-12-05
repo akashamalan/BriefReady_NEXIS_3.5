@@ -1,11 +1,14 @@
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import ImageRequest, ImageText, ReviewRequest, ReviewResponse
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse
+from app.services import inbox as inbox_store
+from app.services.files import InvalidFile, read_pdf
 from app.services.ai import AIUnavailable
 from app.services.images import InvalidImage, read_image
+from app.services.limits import limit
 from app.services.pipeline import InvalidInput, run_review
 
 router = APIRouter()
@@ -23,7 +26,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.post("/review", response_model=ReviewResponse)
+@router.post("/review", response_model=ReviewResponse, dependencies=[Depends(limit("review"))])
 def review(request: ReviewRequest) -> ReviewResponse | JSONResponse:
     try:
         return run_review(
@@ -32,6 +35,7 @@ def review(request: ReviewRequest) -> ReviewResponse | JSONResponse:
             client_type=request.client_type,
             presence=request.presence,
             business=request.business,
+            attachments=request.attachments,
         )
     except InvalidInput as error:
         return error_reply(422, str(error))
@@ -42,7 +46,7 @@ def review(request: ReviewRequest) -> ReviewResponse | JSONResponse:
         return error_reply(500, UNEXPECTED_ERROR)
 
 
-@router.post("/read-image", response_model=ImageText)
+@router.post("/read-image", response_model=ImageText, dependencies=[Depends(limit("read"))])
 def read_image_text(request: ImageRequest) -> ImageText | JSONResponse:
     try:
         return ImageText(text=read_image(request.image))
@@ -53,3 +57,47 @@ def read_image_text(request: ImageRequest) -> ImageText | JSONResponse:
     except Exception:
         log.exception("Image reading failed")
         return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.post("/answers", response_model=InboxEntry, dependencies=[Depends(limit("answers"))])
+def send_answers(request: AnswersRequest) -> InboxEntry | JSONResponse:
+    try:
+        entry = inbox_store.save_answers(request.inbox, request.business, [item.model_dump() for item in request.answers])
+        return InboxEntry(**entry)
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Saving answers failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.get("/inbox/{inbox}", response_model=InboxResponse)
+def get_inbox(inbox: str, since: float = 0.0) -> InboxResponse | JSONResponse:
+    try:
+        return InboxResponse(entries=inbox_store.read_inbox(inbox, since))
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Reading the inbox failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.post("/read-file", response_model=ImageText, dependencies=[Depends(limit("read"))])
+def read_file_text(request: FileRequest) -> ImageText | JSONResponse:
+    try:
+        return ImageText(text=read_pdf(request.file))
+    except InvalidFile as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("File reading failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.get("/drop/{secret}", response_model=None)
+def get_drop_id(secret: str) -> dict[str, str] | JSONResponse:
+    """For browsers on plain http (such as a phone on Wi-Fi), which cannot hash by themselves."""
+    try:
+        inbox_store.check_inbox(secret)
+        return {"drop": inbox_store.drop_id(secret)}
+    except inbox_store.InvalidInbox as error:
+        return error_reply(422, str(error))

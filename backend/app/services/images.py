@@ -34,5 +34,5 @@ def tidy_text(reply):
 def read_image(data_url):
     size = decoded_size(data_url)
     if size > config.MAX_IMAGE_BYTES:
-        raise InvalidImage("That image is too large. Keep it under 4 MB.")
+        raise InvalidImage("That image is too large. Keep it under 3 MB.")
     return tidy_text(ai.transcribe(data_url))

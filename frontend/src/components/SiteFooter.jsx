@@ -7,7 +7,7 @@ const TEAM = [
   ['Sudharsan', 'Data and research'],
 ]
 
-const BUILT_WITH = ['Groq', 'Google Maps Platform', 'FastAPI', 'React']
+const BUILT_WITH = ['Groq', 'Google Gemini', 'OpenRouter', 'Google Maps Platform', 'FastAPI', 'React']
 
 export default function SiteFooter({ onTryExample }) {
   return (
@@ -15,7 +15,7 @@ export default function SiteFooter({ onTryExample }) {
       <div className="footer-grid">
         <div className="footer-brand">
           <img src={wordmark} width="438" height="56" alt="BriefReady" />
-          <p>Clear facts. Better questions.</p>
+          <p>Check a client’s message before you build their website</p>
           <small>Made by team NEXIS 3.5 for CodeAstra India 2026.</small>
         </div>
         <nav aria-labelledby="footer-product">

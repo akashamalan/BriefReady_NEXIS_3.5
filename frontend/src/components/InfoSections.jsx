@@ -1,6 +1,5 @@
 import { useInView } from '@/hooks/useInView'
 import VariableProximity from '@/components/motion/VariableProximity'
-import BlurText from '@/components/motion/BlurText'
 
 function PasteVisual() {
   return (
@@ -55,13 +54,13 @@ const STEPS = [
 
 const PROMISES = [
   {
-    title: 'Nothing is saved',
-    text: 'BriefReady keeps no copy of messages, screenshots or reviews.',
+    title: 'Messages are not kept',
+    text: 'No copy of messages, screenshots, PDFs or reviews is stored. Client answers wait 30 days for your inbox, then are deleted.',
     icon: <path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v10H5z" />,
   },
   {
     title: 'Read only to review',
-    text: 'Text and screenshots go to our AI provider, Groq, to be read.',
+    text: 'Text, screenshots and PDFs go to Groq to be read. If Groq is busy, to Google Gemini or OpenRouter, whose free services may keep and use them.',
     icon: <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />,
   },
   {
@@ -85,7 +84,7 @@ export default function InfoSections() {
       <section id="how-it-works" className="info-section" aria-labelledby="how-title">
         <div className="info-heading">
           <VariableProximity as="h2" id="how-title" className="info-title" text="How it works" />
-          <BlurText as="p" className="info-lead" text="Three steps from a vague request to a clear brief." />
+          <p className="info-lead">Three steps from a vague request to a clear brief.</p>
         </div>
         <ol className={`steps${stepsInView ? ' is-in' : ''}`} ref={stepsRef}>
           {STEPS.map(({ title, text, Visual }, i) => (

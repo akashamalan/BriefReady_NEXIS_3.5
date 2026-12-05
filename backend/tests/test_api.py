@@ -19,7 +19,7 @@ def test_review_returns_the_full_shape(client, monkeypatch):
     body = client.post("/review", json={"text": "hello 👋🏽 🚀"}).json()
     assert set(body) == {
         "business_type", "items", "dropped_count", "missing", "vague_words",
-        "readiness", "brief", "deliverables", "questions", "about",
+        "readiness", "brief", "deliverables", "questions", "about", "insight", "business_name",
     }
     assert body["readiness"] == "0 of 10 decisions confirmed"
 
@@ -33,7 +33,7 @@ def test_empty_message_gets_a_clear_error(client):
 def test_wrong_body_gets_a_clear_error(client):
     response = client.post("/review", json={"message": "hi"})
     assert response.status_code == 422
-    assert "text" in response.json()["error"]
+    assert "message" in response.json()["error"]
 
 
 def test_busy_ai_gets_the_busy_message(client, monkeypatch):

@@ -10,6 +10,16 @@ def client():
 
 
 @pytest.fixture(autouse=True)
+def local_storage_and_fresh_limits(monkeypatch):
+    """Tests never touch a real database, and each starts with no request counts."""
+    from app import config
+    from app.services import limits
+
+    monkeypatch.setattr(config, "MONGODB_URI", "")
+    limits._memory.clear()
+
+
+@pytest.fixture(autouse=True)
 def no_network_extras(monkeypatch):
     """Keep tests off the network: no website fetches and no question rewrite."""
     from app.services import pipeline

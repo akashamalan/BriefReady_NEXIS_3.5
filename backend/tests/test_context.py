@@ -42,7 +42,7 @@ def test_question_prompt_asks_for_the_same_count():
 
 def test_question_reply_with_wrong_count_keeps_the_about():
     reply = ai.read_question_reply(json.dumps({"about": "A busy cafe.", "questions": ["Only one?"]}), 2)
-    assert reply == {"about": "A busy cafe.", "questions": None}
+    assert reply["about"] == "A busy cafe." and reply["questions"] is None
 
 
 def test_question_writer_failure_returns_none(monkeypatch):
@@ -73,3 +73,25 @@ def test_page_text_keeps_title_description_and_words():
     page = '<html><head><title>Cafe &amp; Co</title><meta name="description" content="Best coffee"></head>' \
            '<body><script>x()</script><h1>Menu</h1></body></html>'
     assert website.page_text(page) == "Title: Cafe & Co\nDescription: Best coffee\nPage text: Menu"
+
+
+def test_insight_and_looks_are_cleaned():
+    reply = ai.read_question_reply(json.dumps({
+        "about": "x",
+        "questions": ["A?"],
+        "insight": {"what_it_is": "A dosa place.", "known_for": ["Ghee roast", 5, ""], "complaints": ["Slow"] * 4},
+        "looks": [{"id": "warm", "label": "Warm and homely"}, {"id": "neon", "label": "x"}, {"id": "warm", "label": "again"},
+                  {"id": "heritage", "label": "Traditional"}],
+    }), 1)
+    assert reply["insight"]["known_for"] == ["Ghee roast"]
+    assert reply["insight"]["complaints"] == ["Slow", "Slow"]
+    assert [look["id"] for look in reply["looks"]] == ["warm", "heritage"]
+
+
+def test_picked_looks_replace_the_style_choices():
+    questions = [{"gap": "style", "options": ["a"], "text": "Look?"}, {"gap": "pages", "options": ["b"], "text": "Pages?"}]
+    looks = [{"id": "warm", "label": "Warm"}, {"id": "heritage", "label": "Traditional"}]
+    out = pipeline.apply_looks(questions, looks)
+    assert out[0]["options"] == ["Warm", "Traditional", "Not sure, show me examples"]
+    assert out[0]["looks"] == ["warm", "heritage", "mix"]
+    assert out[1] == questions[1]

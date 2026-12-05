@@ -1,0 +1,24 @@
+"""One MongoDB connection, shared by the parts that store things."""
+from datetime import timezone
+
+from app import config
+
+_database = None
+
+
+def get_database():
+    """The MongoDB database, or None when no MONGODB_URI is set."""
+    global _database
+    if not config.MONGODB_URI:
+        return None
+    if _database is None:
+        from pymongo import MongoClient
+
+        client = MongoClient(config.MONGODB_URI, serverSelectionTimeoutMS=5000, tz_aware=True, tzinfo=timezone.utc)
+        database = client[config.MONGODB_DB]
+        # MongoDB removes a document once the time in `expires` has passed.
+        database.answers.create_index("expires", expireAfterSeconds=0)
+        database.answers.create_index([("inbox", 1), ("created", -1)])
+        database.limits.create_index("expires", expireAfterSeconds=0)
+        _database = database
+    return _database

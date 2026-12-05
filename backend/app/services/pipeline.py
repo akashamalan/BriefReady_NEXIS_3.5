@@ -11,13 +11,22 @@ class InvalidInput(ValueError):
     pass
 
 
-def clean_text(text):
+def clean_text(text, attachments=()):
     text = " ".join(text.split())
-    if not text:
-        raise InvalidInput("Paste the client's message first.")
     if len(text) > config.MAX_TEXT_LENGTH:
         raise InvalidInput(f"The message is too long. Keep it under {config.MAX_TEXT_LENGTH} characters.")
-    return text
+    parts = [text] if text else []
+    for attachment in attachments:
+        body = " ".join(attachment.text.split())
+        if body:
+            parts.append(f"[From {attachment.name or 'an attached file'}] {body}")
+    joined = " ".join(parts)
+    if not joined:
+        raise InvalidInput("Paste the client's message first.")
+    return joined[: config.MAX_REVIEW_LENGTH]
+
+
+NOT_SURE = "Not sure, show me examples"
 
 
 def apply_wording(questions, written):
@@ -26,8 +35,34 @@ def apply_wording(questions, written):
     return [{**question, "text": text} for question, text in zip(questions, written["questions"])]
 
 
-def run_review(raw_text, business_type=None, client_type=None, presence=None, business=None):
-    text = clean_text(raw_text)
+def apply_choices(questions, choices):
+    """Use the AI's choices for this business: options, a sketch per option and the one it suggests."""
+    if len(choices) != len(questions):
+        return questions
+    result = []
+    for question, choice in zip(questions, choices):
+        if not choice or not question.get("options") or question["gap"] == "style":
+            result.append(question)
+            continue
+        result.append({**question, **choice})
+    return result
+
+
+def apply_looks(questions, looks):
+    """Swap the stock style choices for the looks the AI picked for this business."""
+    if len(looks) < 2:
+        return questions
+    options = [look["label"] for look in looks] + [NOT_SURE]
+    ids = [look["id"] for look in looks] + ["mix"]
+    style = {"options": options, "looks": ids, "sketches": [], "suggested": 0, "why": looks[0].get("why", "")}
+    return [
+        {**question, **style} if question["gap"] == "style" else question
+        for question in questions
+    ]
+
+
+def run_review(raw_text, business_type=None, client_type=None, presence=None, business=None, attachments=()):
+    text = clean_text(raw_text, attachments)
     website_text = read_website(business.website) if business and business.website else ""
     context = describe_context(client_type, presence, business, website_text)
     analysis = analyse(text, context)
@@ -54,4 +89,8 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     written = write_questions(text, context, result["questions"])
     result["questions"] = apply_wording(result["questions"], written)
     result["about"] = written["about"] if written else ""
+    result["insight"] = written.get("insight") if written else None
+    result["business_name"] = (business.name if business else "") or (written.get("name", "") if written else "")
+    result["questions"] = apply_choices(result["questions"], written.get("choices", []) if written else [])
+    result["questions"] = apply_looks(result["questions"], written.get("looks", []) if written else [])
     return ReviewResponse.model_validate(result)

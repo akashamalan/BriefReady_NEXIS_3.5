@@ -6,97 +6,103 @@ import DropOverlay from '@/components/DropOverlay'
 import { useDropZone } from '@/hooks/useDropZone'
 import { useToast } from '@/lib/toast'
 import { CLIENT_TYPES, PRESENCE } from '@/lib/businessTypes'
-import { readImageText } from '@/lib/api'
-import { imagesFrom, shrinkImage } from '@/lib/images'
+import { readFileText, readImageText } from '@/lib/api'
+import { filesFrom, readAsDataUrl, shrinkImage } from '@/lib/images'
 
 const CLIENT_TYPE_LABELS = CLIENT_TYPES.map((type) => type.label)
-const MAX_IMAGES = 8
+const MAX_FILES = 8
+const MAX_PDF_BYTES = 3_000_000
 
-let nextImageId = 0
+let nextFileId = 0
 
-function readingSummary(images) {
-  const reading = images.filter((image) => image.status === 'reading' || image.status === 'queued').length
-  if (reading) return `Reading ${reading} ${reading === 1 ? 'image' : 'images'}…`
-  const failed = images.filter((image) => image.status === 'failed').length
-  if (failed) return `${failed} ${failed === 1 ? 'image' : 'images'} could not be read. Click it to try again.`
-  return 'Text from your images is in the message. Check it before you review.'
+function filesSummary(files) {
+  const failed = files.filter((file) => file.status === 'failed').length
+  if (failed) return `${failed} ${failed === 1 ? 'file' : 'files'} could not be read. Remove it, or press Review to try again.`
+  const pdfs = files.filter((file) => file.kind === 'pdf').length
+  const images = files.length - pdfs
+  const parts = [images && `${images} ${images === 1 ? 'image' : 'images'}`, pdfs && `${pdfs} ${pdfs === 1 ? 'PDF' : 'PDFs'}`].filter(Boolean)
+  return `${parts.join(' and ')} attached. They are read when you press Review.`
 }
 
 export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClearBusiness, loading }) {
-  const [images, setImages] = useState([])
+  const [files, setFiles] = useState([])
+  const [reading, setReading] = useState(false)
   const toast = useToast()
   const fileInputRef = useRef(null)
-  const queueRef = useRef(Promise.resolve())
-  const removedRef = useRef(new Set())
-  const imagesRef = useRef(images)
+  const filesRef = useRef(files)
 
   useEffect(() => {
-    imagesRef.current = images
-  }, [images])
+    filesRef.current = files
+  }, [files])
 
-  useEffect(() => () => imagesRef.current.forEach((image) => URL.revokeObjectURL(image.preview)), [])
+  useEffect(() => () => filesRef.current.forEach((file) => file.preview && URL.revokeObjectURL(file.preview)), [])
 
-  const update = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
-  const patchImage = (id, patch) => setImages((current) => current.map((image) => (image.id === id ? { ...image, ...patch } : image)))
+  const update = (key) => (value) => setForm((current) => ({ ...current, [key]: value, auto: { ...current.auto, [key]: false } }))
+  const patchFile = (id, patch) => setFiles((current) => current.map((file) => (file.id === id ? { ...file, ...patch } : file)))
 
-  function appendText(text) {
-    setForm((current) => ({ ...current, text: current.text.trim() ? `${current.text.trimEnd()}\n\n${text}` : text }))
-  }
-
-  async function readImage(id, file) {
-    if (removedRef.current.has(id)) return
-    patchImage(id, { status: 'reading', error: '' })
-    try {
-      const text = await readImageText(await shrinkImage(file))
-      if (text) appendText(text)
-      patchImage(id, { status: text ? 'done' : 'empty' })
-    } catch (error) {
-      patchImage(id, { status: 'failed', error: error.message })
-      toast({ tone: 'error', title: 'A screenshot could not be read.', description: `${error.message} Click the red image to try again.` })
-    }
-  }
-
-  function queueRead(id, file) {
-    patchImage(id, { status: 'queued', error: '' })
-    queueRef.current = queueRef.current.then(() => readImage(id, file))
-  }
-
-  function addImages(files) {
-    const room = MAX_IMAGES - imagesRef.current.length
-    const added = imagesFrom(files)
+  function addFiles(list) {
+    const room = MAX_FILES - filesRef.current.length
+    const picked = filesFrom(list)
+    const tooBig = picked.filter((file) => file.type === 'application/pdf' && file.size > MAX_PDF_BYTES)
+    if (tooBig.length) toast({ tone: 'error', title: 'That PDF is too large', description: 'Keep PDFs under 3 MB.' })
+    const added = picked
+      .filter((file) => !tooBig.includes(file))
       .slice(0, Math.max(0, room))
-      .map((file) => ({ id: ++nextImageId, file, preview: URL.createObjectURL(file), status: 'queued', error: '' }))
-    if (!added.length) return
-    setImages((current) => [...current, ...added])
-    added.forEach((image) => queueRead(image.id, image.file))
+      .map((file) => {
+        const pdf = file.type === 'application/pdf'
+        return { id: ++nextFileId, file, kind: pdf ? 'pdf' : 'image', name: file.name, preview: pdf ? '' : URL.createObjectURL(file), status: 'ready', text: '', error: '' }
+      })
+    if (added.length) setFiles((current) => [...current, ...added])
   }
 
-  function removeImage(id) {
-    removedRef.current.add(id)
-    setImages((current) => {
-      const gone = current.find((image) => image.id === id)
-      if (gone) URL.revokeObjectURL(gone.preview)
-      return current.filter((image) => image.id !== id)
+  function removeFile(id) {
+    setFiles((current) => {
+      const gone = current.find((file) => file.id === id)
+      if (gone?.preview) URL.revokeObjectURL(gone.preview)
+      return current.filter((file) => file.id !== id)
     })
   }
 
-  function retryImage(id) {
-    const image = images.find((item) => item.id === id)
-    if (image) queueRead(id, image.file)
+  async function readOne(item) {
+    patchFile(item.id, { status: 'reading', error: '' })
+    try {
+      const text = item.kind === 'pdf' ? await readFileText(await readAsDataUrl(item.file)) : await readImageText(await shrinkImage(item.file))
+      patchFile(item.id, { status: text ? 'done' : 'empty', text })
+      return text
+    } catch (error) {
+      patchFile(item.id, { status: 'failed', error: error.message })
+      toast({ tone: 'error', title: `${item.kind === 'pdf' ? item.name : 'An image'} could not be read`, description: error.message })
+      return ''
+    }
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (loading || reading) return
+    const current = filesRef.current
+    let imageCount = 0
+    const named = current.map((item) => ({ item, name: item.kind === 'pdf' ? item.name : `image ${++imageCount}` }))
+    setReading(named.some(({ item }) => item.status !== 'done' && item.status !== 'empty'))
+    const attachments = []
+    for (const { item, name } of named) {
+      const text = item.status === 'done' ? item.text : item.status === 'empty' ? '' : await readOne(item)
+      if (text) attachments.push({ name, text: text.slice(0, 6000) })
+    }
+    setReading(false)
+    onSubmit(attachments, current.length)
   }
 
   function handlePaste(event) {
-    const pasted = imagesFrom(event.clipboardData?.files)
+    const pasted = filesFrom(event.clipboardData?.files)
     if (!pasted.length) return
     event.preventDefault()
-    addImages(pasted)
+    addFiles(pasted)
   }
 
-  const stillReading = images.some((image) => image.status === 'reading' || image.status === 'queued')
-  const [dropping, dropHandlers] = useDropZone(addImages)
+  const [dropping, dropHandlers] = useDropZone(addFiles)
 
   return (
-    <form className="card brief-form" onSubmit={onSubmit} aria-busy={loading}>
+    <form className="card brief-form" onSubmit={submit} aria-busy={loading || reading}>
       <label className="card-title" htmlFor="message">Client’s message</label>
       <div className={`message-box${dropping ? ' is-dropping' : ''}`} {...dropHandlers}>
         <textarea
@@ -113,33 +119,35 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
             type="button"
             className="add-button"
             onClick={() => fileInputRef.current.click()}
-            disabled={images.length >= MAX_IMAGES}
-            aria-label="Add screenshots of the conversation"
-            title="Add screenshots of the conversation"
+            disabled={files.length >= MAX_FILES}
+            aria-label="Add screenshots, images or PDFs"
+            title="Add screenshots, images or PDFs"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
               <path d="M7 1V13M1 7H13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
-          <MessageImages images={images} onRetry={retryImage} onRemove={removeImage} />
+          <MessageImages images={files} onRemove={removeFile} />
         </div>
-        {dropping && <DropOverlay full={images.length >= MAX_IMAGES} />}
+        {dropping && <DropOverlay full={files.length >= MAX_FILES} />}
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
+          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
           multiple
           hidden
           onChange={(event) => {
-            addImages(event.target.files)
+            addFiles(event.target.files)
             event.target.value = ''
           }}
         />
       </div>
       <p className="hint" id="message-hint" aria-live="polite">
-        {images.length
-          ? readingSummary(images)
-          : 'Type, paste, or add screenshots of the chat. Keep the original wording.'}
+        {reading
+          ? 'Reading your files…'
+          : files.length
+            ? filesSummary(files)
+            : 'Type or paste the message. Add chat screenshots, images or PDFs with the + button.'}
       </p>
 
       <div className="business-row">
@@ -147,15 +155,22 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
           <h2 className="section-title">Business details</h2>
           <p className="hint">Enter details manually, or find your client’s business.</p>
         </div>
-        <button type="button" className="maps-button" onClick={onOpenMaps}>
+        <button type="button" className={`maps-button${form.business ? ' is-set' : ''}`} onClick={onOpenMaps}>
           <img src={mapsPin} width="20" height="29" alt="" />
           <span>
-            <strong>Google Maps</strong>
-            <small>Find a business</small>
+            <strong>{form.business ? 'Business added' : 'Google Maps'}</strong>
+            <small>{form.business ? 'From Maps · Change' : 'Find a business'}</small>
           </span>
-          <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true">
-            <path d="M1 1L6 6L1 11" stroke="#5F6368" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </svg>
+          {form.business ? (
+            <svg className="maps-check" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <circle cx="9" cy="9" r="9" fill="currentColor" />
+              <path d="M5.2 9.3L7.8 11.8L12.8 6.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : (
+            <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true">
+              <path d="M1 1L6 6L1 11" stroke="#5F6368" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </svg>
+          )}
         </button>
       </div>
 
@@ -186,6 +201,7 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
           placeholder="Choose a type"
           value={form.clientType}
           options={CLIENT_TYPE_LABELS}
+          auto={form.auto?.clientType}
           onChange={update('clientType')}
         />
         <Select
@@ -193,15 +209,16 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
           placeholder="Choose where they sell"
           value={form.presence}
           options={PRESENCE}
+          auto={form.auto?.presence}
           onChange={update('presence')}
         />
       </div>
 
       <div className="form-footer">
         <p className="hint">Only confirmed facts go into your brief.</p>
-        <button className="review-button" disabled={loading || stillReading}>
-          {loading ? 'Reviewing…' : stillReading ? 'Reading images…' : 'Review'}
-          {!loading && !stillReading && (
+        <button className="review-button" disabled={loading || reading}>
+          {reading ? 'Reading files…' : loading ? 'Reviewing…' : 'Review'}
+          {!loading && !reading && (
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
