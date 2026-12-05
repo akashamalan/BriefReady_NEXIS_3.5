@@ -22,6 +22,45 @@ client expected something else.
 6. Their answers appear in your inbox. No account is needed.
 7. Reviews are saved. They are listed in the app, and a private link opens them on another device.
 
+## How it looks and works
+
+Screenshots of the live app, using an invented café.
+
+### 1. Paste the client's message
+The freelancer pastes the message, can add screenshots or PDFs with **+**, and can find the business on
+Google Maps.
+
+![Home page with the message box and business details](docs/screenshots/1-home.jpg)
+
+### 2. See what is clear and what is not
+The AI reads the message. Code keeps only points whose quoted words are really in it, then lists what is
+**Confirmed**, **Unclear** and **Missing**. Vague words are highlighted. From here the brief and questions
+can be edited, and **Create link** makes a short link for the client.
+
+![Review with Confirmed, Unclear and Missing points](docs/screenshots/2-review.jpg)
+
+### 3. The client answers on their phone
+Each question says whether to pick one or several, with simple drawings. A question can be skipped, and
+nothing can be sent until each one is answered or skipped.
+
+<img src="docs/screenshots/3-client-questions.jpg" width="320" alt="Client question page on a phone with drawings to pick from">
+
+### 4. Finished
+Opening the link again on the same device shows what was sent, with a button to change it.
+
+<img src="docs/screenshots/4-client-finished.jpg" width="320" alt="Finished screen with the answers that were sent">
+
+### 5. The answers reach the freelancer
+**Saved** shows each client's choices as a small stack of cards. No account is needed.
+
+![Saved panel with a client's choices](docs/screenshots/5-saved.jpg)
+
+### 6. View exactly what the client chose
+The full view shows the same cards the client saw, with their picks highlighted and a private note box
+for the freelancer.
+
+![Full view of the client's choices with a note box](docs/screenshots/6-client-choices.jpg)
+
 ## What we built
 
 Each part of the app, the work in the code behind it, and how to try it.
