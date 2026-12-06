@@ -38,8 +38,17 @@ function growFrames(card, full) {
   ]
 }
 
-function shareMessage(link) {
-  return `Hi! Before I start, a few quick questions about your website. Tap your answers here: ${link}`
+function shareMessage(link, count) {
+  const questions = count === 1 ? '1 quick question' : `${count} quick questions`
+  return [
+    `Hi! Before I start building your website, I have ${questions} for you.`,
+    '',
+    'The link below opens a short page. Just tap your answers, for example which pages you need and what style you like. You can skip any you are not sure about. No sign-up is needed, and your answers come straight back to me.',
+    '',
+    `Tap here to answer: ${link}`,
+    '',
+    'Thank you!',
+  ].join('\n')
 }
 
 function Group({ tone, title, count, children }) {
@@ -453,8 +462,8 @@ export default function ReviewPanel({ review, loading }) {
                 <button type="button" onClick={copyLinkAgain}>{linkCopied ? 'Copied' : 'Copy link'}</button>
               </div>
               <div className="send-actions">
-                <a className="send-quiet" href={`https://wa.me/?text=${encodeURIComponent(shareMessage(link))}`} target="_blank" rel="noreferrer">WhatsApp</a>
-                <a className="send-quiet" href={`mailto:?subject=${encodeURIComponent('A few questions about your website')}&body=${encodeURIComponent(shareMessage(link))}`}>Email</a>
+                <a className="send-quiet" href={`https://wa.me/?text=${encodeURIComponent(shareMessage(link, questions.length))}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a className="send-quiet" href={`mailto:?subject=${encodeURIComponent('A few questions about your website')}&body=${encodeURIComponent(shareMessage(link, questions.length))}`}>Email</a>
               </div>
             </>
           ) : (
