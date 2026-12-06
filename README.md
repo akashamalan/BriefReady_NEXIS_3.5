@@ -241,8 +241,25 @@ npm run build
 | Rohithkumar K | Review screens and reply delivery | Client link and answer page | `links.py`, `AnswerPage.jsx` |
 | Sudharsan S | Design, research and evaluation | Inbox, Saved and user feedback | `AnswerStack.jsx`, `Saved.jsx` |
 
-The roles are the Round 1 plan. The code in this repository was built by the team leader with an AI coding
-assistant.
+The roles are the Round 1 plan. See "Who built what" below for who built which files.
+
+## Who built what
+
+- **Akash Amalan L** (team leader, [@akashamalan](https://github.com/akashamalan)): Round 1 plan role is AI pipeline
+  and system design. Explains message review and trade questions in the demo. Built `pipeline.py`, `research.py`
+  and `trades.py`.
+- **Jarvis Steven J** ([@Jarvis-Steven](https://github.com/Jarvis-Steven)): Round 1 plan role is analysis engine and
+  API. Explains fact checks and request limits in the demo. Built `quote_check.py`, `checklist.py` and `limits.py`.
+- **Rohithkumar K** ([@rohithkumar2008](https://github.com/rohithkumar2008)): Round 1 plan role is review screens and
+  reply delivery. Explains the client link and answer page in the demo. Built `links.py` and `AnswerPage.jsx`.
+- **Sudharsan S** ([@Sudharsan07-S](https://github.com/Sudharsan07-S)): Round 1 plan role is design, research and
+  evaluation. Explains Inbox, Saved and user feedback in the demo. Built `AnswerStack.jsx` and `Saved.jsx`.
+
+All commits so far were pushed from the team leader's computer, so GitHub shows one contributor. The three teammates
+have been added as repository collaborators. More detail and how to add co-author lines are in
+[CONTRIBUTING-CREDITS.md](CONTRIBUTING-CREDITS.md).
+
+An AI coding assistant (Claude Code) wrote or changed a significant part of the code and documentation.
 
 ## Licence
 
