@@ -25,6 +25,7 @@ def error_reply(status_code: int, message: str) -> JSONResponse:
 
 
 @router.get("/health")
+@router.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 

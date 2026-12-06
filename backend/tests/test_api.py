@@ -4,6 +4,12 @@ def test_health_says_ok(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_api_health_says_ok(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
 def test_old_ask_endpoint_is_gone(client):
     assert client.post("/ask", json={"text": "hi"}).status_code == 404
 
