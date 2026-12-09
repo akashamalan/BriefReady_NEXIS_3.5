@@ -68,7 +68,7 @@ Each part of the app, the work in the code behind it, and how to try it.
 | What we built | How it works | Work in the code | Try it |
 |---|---|---|---|
 | Message review | Confirmed, Unclear and Missing points, each checked against the client's words | `backend/app/services/pipeline.py`, `quote_check.py`, `checklist.py` | Paste a message and press Review |
-| Questions for each trade | The AI works out the trade, searches the web about it and writes questions; 48 built-in trades as a backup | `services/prompts.py`, `research.py`, `trades.py`, `data/trades.json` | Review a message for an unusual shop |
+| Business-aware questions | The AI matches the business to one of 48 trade profiles and writes questions from it. If none fits, the client is asked what the business does. Freelancers rate each question and useful ones come first next time | `services/prompts.py`, `trades.py`, `ratings.py`, `pipeline.py`, `data/trades.json`, `components/ReviewPanel.jsx` | Review a message for a bakery, then for an unusual trade, and press Useful or Not useful |
 | Images, PDFs and Google Maps | Reading chat screenshots and files, finding the business | `services/images.py`, `files.py`, `frontend/src/components/MapsDialog.jsx` | Use the + button, or Google Maps |
 | Client link and answer page | One-line links, pick-one or pick-many choices with drawings, Skip, remembered answers | `services/links.py`, `components/AnswerPage.jsx`, `AnswerChoices.jsx`, `Wireframe.jsx` | Create a link and open it on a phone |
 | Inbox and Saved | Client choices as cards, your own notes, editable saved reviews, private link | `services/inbox.py`, `saved.py`, `components/AnswerStack.jsx`, `Inbox.jsx`, `Saved.jsx` | Press the bell or bookmark button |
@@ -76,6 +76,25 @@ Each part of the app, the work in the code behind it, and how to try it.
 
 File names without a full path are under `backend/app/` or `frontend/src/`.
 To run it yourself, follow "Run it on your computer" below.
+
+## Business-aware questions
+
+Round 3 improvement: the questions should fit the client's trade, not just any business.
+
+1. **Trade profiles.** `backend/app/data/trades.json` holds 48 profiles. Each has a one-line summary of what a
+   website for that trade needs and three starter questions.
+2. **The AI matches a profile.** The first AI step reads the message and the Maps details and returns the id of the
+   closest profile, or nothing if none clearly fits. An unknown id counts as nothing. The second AI step writes the
+   questions from that profile, adds a few new ones and uses a web search about the trade for ideas.
+   If the AI is busy, the questions written in the profile are used.
+3. **If nothing fits, ask the client.** The first question on the client page becomes "In a sentence or two, what does
+   your business do and what do you sell?", a free-text answer.
+4. **Ratings.** Under each question the freelancer can press **Useful** or **Not useful**. Pressing again takes the vote
+   back. Only counts are stored, never who voted or any message. Questions with a higher share of "useful" are asked
+   earlier next time, within the same priority group. A question with no ratings counts as one half.
+5. **Measurement.** `GET /ratings/stats` shows the number of ratings, the share rated useful and the same for each trade.
+   `backend/scripts/measure.py` runs test messages from many trades through the real AI and prints which profile was
+   chosen, or that the client is asked, for each.
 
 ## How it avoids inventing facts
 
@@ -190,7 +209,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-172 automated tests. They use stand-ins for the AI services, so they spend no quota.
+184 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend
@@ -214,6 +233,7 @@ npm run build
 - Screenshots and PDFs are not stored by BriefReady.
 - Text and images are sent to the AI service that answers. Free backup services may keep and use them.
 - Each review (message, brief, questions) and client answers are stored for 30 days.
+- Question ratings are kept as counts only, with no message and no sign of who voted.
 - The private inbox link works like a password: anyone who has it can read the inbox.
 - Requests are limited per person. Only a hash of the address is kept, for at most a day.
 - Files are limited to 3 MB each, and 8 per message.
@@ -222,6 +242,9 @@ npm run build
 
 ## Known limitations
 
+- Ratings are shared by everyone and are not checked, so a person could press the same button from several browsers.
+- A question the AI writes from scratch only keeps its rating if it has the same words next time. Questions based on a profile keep it.
+- The 48 trade profiles cover common small businesses. Other trades get the "what does your business do" question and web-searched ideas.
 - The request limit is per network address, so people sharing one Wi-Fi share it.
 - Edits to a brief are lost when the page reloads or a new review is run.
 - Client answers cannot be locked or versioned.

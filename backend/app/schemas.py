@@ -96,6 +96,8 @@ class Question(BaseModel):
     sketches: list[list[str]] = Field(default_factory=list)
     suggested: int = -1
     why: str = ""
+    # Used to rate the question and to rank it next time. Empty for questions the freelancer adds.
+    key: str = ""
 
     _check_gap = field_validator("gap")(known_decision)
 
@@ -122,6 +124,9 @@ class ReviewResponse(BaseModel):
     about: str = ""
     insight: Insight | None = None
     business_name: str = ""
+    # The trade the AI found, and the profile it was matched to ("" when none fitted and the client is asked).
+    trade: str = ""
+    profile: str = ""
 
     _check_business_type = field_validator("business_type")(known_business_type)
 
@@ -187,6 +192,14 @@ class SavedResponse(BaseModel):
 
 class LinkData(BaseModel):
     data: str = Field(..., max_length=30000)
+
+
+class RatingRequest(BaseModel):
+    key: str = Field(..., max_length=80)
+    label: str = Field(..., max_length=60)
+    text: str = Field("", max_length=300)
+    vote: int = Field(..., ge=-1, le=1)
+    previous: int = Field(0, ge=-1, le=1)
 
 
 class LinkCode(BaseModel):

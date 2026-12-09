@@ -3,9 +3,10 @@ import logging
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData, NotesRequest
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData, NotesRequest, RatingRequest
 from app.services import inbox as inbox_store
 from app.services import links as link_store
+from app.services import ratings as rating_store
 from app.services import saved as saved_store
 from app.services.database import database_status
 from app.services.files import InvalidFile, read_pdf
@@ -180,4 +181,25 @@ def put_notes(inbox: str, entry_id: str, request: NotesRequest) -> dict[str, boo
         return error_reply(422, str(error))
     except Exception:
         log.exception("Saving notes failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.post("/ratings", response_model=None, dependencies=[Depends(limit("rate"))])
+def rate_question(request: RatingRequest) -> dict[str, bool] | JSONResponse:
+    try:
+        rating_store.apply_vote(request.key, request.label, request.text, request.vote, request.previous)
+        return {"saved": True}
+    except rating_store.InvalidRating as error:
+        return error_reply(422, str(error))
+    except Exception:
+        log.exception("Saving a rating failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.get("/ratings/stats", response_model=None)
+def rating_stats() -> dict | JSONResponse:
+    try:
+        return rating_store.stats()
+    except Exception:
+        log.exception("Reading rating results failed")
         return error_reply(500, UNEXPECTED_ERROR)

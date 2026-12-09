@@ -1,7 +1,7 @@
 from app.services.ai import read_trade_questions
 from app.services.pipeline import MAX_QUESTIONS, add_trade_questions
 
-GOOD = {"text": "Which tattoo styles do you do?", "options": ["Fine line", "Realism"], "multi": True}
+GOOD = {"text": "Which tattoo styles do you do?", "options": ["Fine line", "Realism"], "multi": True, "from": 0}
 
 
 def test_bad_extra_questions_are_dropped():

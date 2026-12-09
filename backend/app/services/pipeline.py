@@ -5,7 +5,8 @@ from app.services.ai import analyse, write_questions
 from app.services.context import describe_context
 from app.services.quote_check import check_quotes
 from app.services.research import research_trade
-from app.services.trades import find_trade
+from app.services import ratings
+from app.services.trades import find_profile, get_profile, match_profile_questions
 from app.services.website import read_website
 
 
@@ -66,10 +67,31 @@ def apply_looks(questions, looks):
 MAX_QUESTIONS = 20  # what a client link and the inbox accept
 
 
-def add_trade_questions(questions, extra, trade, searched=False):
+ASK_KEY = "ask:what-we-do"
+ASK_QUESTION = {
+    "text": "In a sentence or two, what does your business do and what do you sell?",
+    "tag": "Blocker",
+    "reason": "We could not match this business to a trade we know, so we ask the client directly.",
+    "gap": "services_wanted",
+    "options": [],
+    "key": ASK_KEY,
+}
+
+
+def trade_key(profile, item, trade):
+    """A stable name for a trade question, so its ratings add up across reviews."""
+    if profile and item.get("from"):
+        return f"p:{profile['id']}:{item['from']}"
+    return f"t:{ratings.slug(trade or 'general')}:{ratings.short_hash(item['text'])}"
+
+
+def add_trade_questions(questions, extra, trade, searched=False, profile=None, scores=None):
     """Put the questions about this kind of business first, so the client sees them first."""
+    scores = scores or {}
     asked = {question["text"].lower() for question in questions}
     reason = f"Asked because of your trade: {trade}." if trade else "Helps us understand the business."
+    if profile:
+        reason = f"{reason} From our {profile['trade']} profile."
     if searched:
         reason = f"{reason} Looked up online."
     added = [
@@ -82,11 +104,26 @@ def add_trade_questions(questions, extra, trade, searched=False):
             "options": item["options"],
             # One empty sketch per option: these are plain choices, with no drawings.
             "sketches": [[] for _ in item["options"]],
+            "key": trade_key(profile, item, trade),
         }
         for item in extra
         if item["text"].lower() not in asked
     ]
+    # Questions people found useful come first. Unrated ones count as one half and keep their order.
+    added.sort(key=lambda question: -scores.get(question["key"], 0.5))
     return added[: max(0, MAX_QUESTIONS - len(questions))] + questions
+
+
+def rank_by_ratings(questions, scores):
+    """Within each tag, questions that were rated useful come before the rest."""
+    return sorted(questions, key=lambda question: (checklist.TAG_ORDER[question["tag"]], -scores.get(question.get("key", ""), 0.5)))
+
+
+def choose_profile(analysis, known):
+    """The AI's pick of profile. If it did not say, fall back to matching words."""
+    if "profile" in analysis:
+        return get_profile(analysis["profile"])
+    return find_profile(known)
 
 
 def run_review(raw_text, business_type=None, client_type=None, presence=None, business=None, attachments=()):
@@ -119,8 +156,13 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     if business and business.name and business.name.lower() in trade.lower():
         trade = business.category
     trade = trade or (business.category if business else "")
+    known = " ".join([text, trade, f"{business.name} {business.category}" if business else ""])
+    profile = choose_profile(analysis, known)
+    for question in result["questions"]:
+        question["key"] = f"b:{business_type}:{ratings.short_hash(question['text'])}"
     notes = research_trade(trade)
-    written = write_questions(text, context, result["questions"], **({"notes": notes} if notes else {}))
+    options = {**({"notes": notes} if notes else {}), **({"profile": profile} if profile else {})}
+    written = write_questions(text, context, result["questions"], **options)
     result["questions"] = apply_wording(result["questions"], written)
     result["about"] = written["about"] if written else ""
     result["insight"] = written.get("insight") if written else None
@@ -128,11 +170,19 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     result["questions"] = apply_choices(result["questions"], written.get("choices", []) if written else [])
     result["questions"] = apply_looks(result["questions"], written.get("looks", []) if written else [])
     extra = written.get("trade_questions", []) if written else []
-    name = written.get("trade", "") if written else ""
+    name = profile["trade"] if profile else (written.get("trade", "") if written else "")
     searched = bool(notes and extra)
-    if not extra:
-        # The AI gave none, for example because it is busy: use the built-in list.
-        known = " ".join([text, trade, f"{business.name} {business.category}" if business else ""])
-        name, extra = find_trade(known)
-    result["questions"] = add_trade_questions(result["questions"], extra, name or trade, searched)
+    if not extra and profile:
+        # The AI gave none, for example because it is busy: use the questions written in the profile.
+        extra = [{**question, "from": number} for number, question in enumerate(profile["questions"], 1)]
+    if profile:
+        extra = match_profile_questions(extra, profile)
+    scores = ratings.scores([question["key"] for question in result["questions"]] + [trade_key(profile, item, name or trade) for item in extra])
+    result["questions"] = rank_by_ratings(result["questions"], scores)
+    result["questions"] = add_trade_questions(result["questions"], extra, name or trade, searched, profile, scores)
+    if not profile:
+        # No profile fits: ask the client what the business does.
+        result["questions"] = [dict(ASK_QUESTION)] + result["questions"][: MAX_QUESTIONS - 1]
+    result["trade"] = name or trade
+    result["profile"] = profile["id"] if profile else ""
     return ReviewResponse.model_validate(result)

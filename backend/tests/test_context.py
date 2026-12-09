@@ -59,7 +59,7 @@ def test_rewritten_questions_replace_only_the_text(monkeypatch):
     )
     result = pipeline.run_review("I need a website")
     assert result.about == "A cafe."
-    assert result.questions[0].text == "Plain 0?"
+    assert "Plain 0?" in [question.text for question in result.questions]
     assert result.questions[0].reason
 
 

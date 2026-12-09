@@ -106,3 +106,7 @@ export async function saveNotes(inbox, entryId, notes) {
   })
   if (!response.ok) throw new Error(`Notes error ${response.status}`)
 }
+
+export function rateQuestion({ key, label, text, vote, previous }) {
+  return post('/ratings', { key, label, text, vote, previous })
+}

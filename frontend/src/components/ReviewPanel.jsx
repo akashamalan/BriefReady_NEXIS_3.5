@@ -7,6 +7,7 @@ import { createAnswerLink } from '@/lib/answerLink'
 import { businessKind } from '@/lib/sketches'
 import { addInboxItem, dropId, inboxId } from '@/lib/inbox'
 import { saveReview } from '@/lib/api'
+import { myVote, vote as rate } from '@/lib/ratings'
 import { noteSaved } from '@/lib/savedNotice'
 import { holdPageScroll, startBoxScroll } from '@/lib/smoothScroll'
 
@@ -49,6 +50,27 @@ function shareMessage(link, count) {
     '',
     'Thank you!',
   ].join('\n')
+}
+
+function RateQuestion({ question, label }) {
+  const [mine, setMine] = useState(() => myVote(question.key))
+  const [failed, setFailed] = useState(false)
+  const choose = async (value) => {
+    setFailed(false)
+    try {
+      setMine(await rate({ key: question.key, label, text: question.text, value }))
+    } catch {
+      setFailed(true)
+    }
+  }
+  return (
+    <p className="question-rate">
+      Was this question useful?
+      <button type="button" aria-pressed={mine === 1} onClick={() => choose(1)}>Useful</button>
+      <button type="button" aria-pressed={mine === -1} onClick={() => choose(-1)}>Not useful</button>
+      {failed && <span role="alert"> Could not save. Try again.</span>}
+    </p>
+  )
 }
 
 function Group({ tone, title, count, children }) {
@@ -429,6 +451,7 @@ export default function ReviewPanel({ review, loading }) {
                         <RemoveButton label={`Remove question ${i + 1}`} onClick={() => changeQuestions(edited.filter((other) => other.id !== question.id))} />
                       </div>
                       <p>{question.reason}</p>
+                      {question.key && <RateQuestion question={question} label={review?.result.trade || review?.result.business_type || 'general'} />}
                       {question.options?.length > 0 && (
                         <p className="question-choices">
                           Client can tap: {question.options.join(' · ')}

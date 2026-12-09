@@ -14,6 +14,7 @@ from groq import (
 
 from app import config
 from app.services import keys, providers
+from app.services.trades import get_profile
 from app.services.prompts import SKETCH_BLOCKS, build_image_messages, build_messages, build_question_messages
 
 log = logging.getLogger(__name__)
@@ -126,6 +127,10 @@ def read_reply(content):
     trade = data.get("trade")
     if isinstance(trade, str) and trade.strip():
         result["trade"] = trade.strip()[:60]
+    if "profile" in data:
+        # "" means the AI found no profile that fits; a missing field means it did not say.
+        profile = get_profile(data.get("profile")) if isinstance(data.get("profile"), str) else None
+        result["profile"] = profile["id"] if profile else ""
     return result
 
 
@@ -235,7 +240,9 @@ def read_trade_questions(raw):
         if len(text) < 8 or len(options) < 2 or text.lower() in seen:
             continue
         seen.add(text.lower())
-        result.append({"text": text, "options": options, "multi": item.get("multi") is True})
+        source = item.get("from")
+        source = source if isinstance(source, int) and not isinstance(source, bool) and source > 0 else 0
+        result.append({"text": text, "options": options, "multi": item.get("multi") is True, "from": source})
     return result[:MAX_TRADE_QUESTIONS]
 
 
@@ -282,18 +289,18 @@ def read_looks(raw):
     return looks[:4]
 
 
-def ask_question_writer(client, text, context, questions, notes=""):
+def ask_question_writer(client, text, context, questions, notes="", profile=None):
     reply = create(
         client,
         model=config.AI_MODEL,
-        messages=build_question_messages(text, context, questions, notes),
+        messages=build_question_messages(text, context, questions, notes, profile),
         response_format={"type": "json_object"},
         temperature=0.2,
     )
     return reply.choices[0].message.content
 
 
-def write_questions(text, context, questions, notes=""):
+def write_questions(text, context, questions, notes="", profile=None):
     """Plain, personal wording for the questions, plus a short note on the business.
 
     Returns None when the AI cannot help; the review then keeps the stock questions.
@@ -301,7 +308,7 @@ def write_questions(text, context, questions, notes=""):
     if not questions and not context:
         return None
     try:
-        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions, notes))
+        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions, notes, profile))
         return read_question_reply(reply, len(questions))
     except (AIUnavailable, BadReply, GroqError) as error:
         log.warning("Question rewrite skipped: %s", type(error).__name__)
