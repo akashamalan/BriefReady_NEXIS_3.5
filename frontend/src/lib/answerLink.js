@@ -35,6 +35,9 @@ export async function createAnswerLink({ business, kind, questions, inbox }) {
       p: question.suggested ?? -1,
       w: question.why ?? '',
       m: canMulti({ gap: question.gap, options: question.options ?? [] }) ? 1 : 0,
+      // Asked about a website the client pointed at: shown to them as "from the example you gave".
+      x: question.source === 'example' ? 1 : 0,
+      e: question.example ?? '',
     })),
   }
   const code = await saveLink(JSON.stringify(payload))
@@ -78,6 +81,8 @@ export async function readAnswerLink(hash = location.hash) {
         : [],
       suggested: Number.isInteger(question.p) ? question.p : -1,
       why: String(question.w ?? '').slice(0, 140),
+      source: question.x === 1 ? 'example' : '',
+      example: String(question.e ?? '').slice(0, 120),
     })),
   }
 }
@@ -115,6 +120,8 @@ export function answerPairs(questions, answers) {
       looks: question.looks,
       sketches: question.sketches,
       suggested: question.suggested,
+      source: question.source ?? '',
+      example: question.example ?? '',
     }
   })
 }

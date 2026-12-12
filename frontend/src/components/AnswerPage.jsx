@@ -55,6 +55,7 @@ function QuestionCard({ index, total, question, answer, business, missing, onCha
         {answered && <span className="answer-done"><Mark /> Answered</span>}
         {answer.skipped && <span className="answer-help">Skipped</span>}
       </div>
+      {question.source === 'example' && <p className="example-tag">From the example you gave{question.example ? ` · ${question.example}` : ''}</p>}
       <h2 id={`q-${index}`}>{question.text}</h2>
       <p className="answer-help">
         <b className="answer-rule">{rule}</b>
@@ -226,7 +227,7 @@ export default function AnswerPage() {
           <>
             <h2 className="answer-sent-title">What you sent</h2>
             <ol className="answer-list is-sent">
-              {sent.map((item, i) => <AnsweredCard key={i} item={item} index={i} total={sent.length} business={business} />)}
+              {sent.map((item, i) => <AnsweredCard key={i} item={item} index={i} total={sent.length} business={business} forClient />)}
             </ol>
           </>
         )}

@@ -1540,3 +1540,29 @@ a.send-primary { text-decoration: none; }
 .mk-tick.is-ask { border-color: var(--accent); border-style: dashed; }
 @keyframes tick-in { from { transform: scale(0.4); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Style from the client's examples. */
+.example-tag { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--accent); background: #eef3fe; border: 1px solid rgb(26 86 219 / 0.25); border-radius: 999px; }
+.example-tag::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.example-tag.is-inline { margin: 0 0 0 6px; vertical-align: middle; }
+.review-examples { display: grid; gap: 10px; padding: 14px 16px; background: #f7f9fe; border: 1px solid rgb(26 86 219 / 0.22); border-radius: 14px; }
+.review-examples header { display: grid; gap: 2px; }
+.review-examples header strong { font-size: 14.5px; }
+.review-examples header small { font-size: 12.5px; color: var(--muted); }
+.review-example { display: grid; gap: 6px; padding: 10px 12px; background: #fff; border: 1px solid var(--card-line); border-radius: 10px; }
+.review-example a { justify-self: start; font-size: 13.5px; font-weight: 600; color: var(--accent); }
+.review-example ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-soft); }
+.review-example li { display: flex; align-items: baseline; gap: 8px; }
+.example-kind { flex: none; min-width: 66px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: capitalize; }
+.review-example.is-unread p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.example-answers { display: grid; gap: 8px; margin: 0 0 16px; padding: 16px 18px; background: #f7f9fe; border: 1px solid rgb(26 86 219 / 0.22); border-radius: 16px; }
+.example-answers header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.example-answers header strong { font-size: 15px; }
+.example-answers header small, .example-answers > p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.example-answers ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink); }
+.example-answers li { display: flex; align-items: baseline; gap: 10px; }
+.example-answers li b { flex: none; min-width: 64px; padding: 1px 8px; font-size: 11.5px; text-align: center; border-radius: 999px; }
+.example-answers .is-yes b { color: #15803d; background: #e8f6ed; }
+.example-answers .is-no b { color: var(--muted); background: #eef1f5; }
+.example-answers .is-open b { color: var(--accent); background: #eef3fe; }
+.example-answers .send-quiet { justify-self: start; }

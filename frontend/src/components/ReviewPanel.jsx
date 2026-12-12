@@ -176,6 +176,33 @@ function WindowButton({ label, onClick, children, buttonRef }) {
 const EXPAND_ICON = <path d="M2 5.5V2h3.5M12 5.5V2H8.5M2 8.5V12h3.5M12 8.5V12H8.5" />
 const SHRINK_ICON = <path d="M5.5 2v3.5H2M8.5 2v3.5H12M5.5 12V8.5H2M8.5 12V8.5H12" />
 
+// Websites the client pointed at: what was read from each one, or why it could not be read.
+// Nothing here is in the brief yet: the client confirms each trait through the questions.
+function ExampleSites({ examples }) {
+  return (
+    <section className="review-examples">
+      <header>
+        <strong>Style from the client’s example</strong>
+        <small>Not in the brief until the client says yes. The questions are in the list below.</small>
+      </header>
+      {examples.map((example) => (
+        <div key={example.url} className={`review-example${example.read ? '' : ' is-unread'}`}>
+          <a href={example.url} target="_blank" rel="noreferrer">{example.domain}</a>
+          {example.read ? (
+            <ul>
+              {example.traits.map((trait) => (
+                <li key={trait.text}><span className="example-kind">{trait.kind}</span>{trait.text}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Could not read it: {example.reason}. We ask the client for a screenshot instead of guessing.</p>
+          )}
+        </div>
+      ))}
+    </section>
+  )
+}
+
 export default function ReviewPanel({ review, loading }) {
   const [minimised, setMinimised] = useState(false)
   const [full, setFull] = useState(null)
@@ -374,6 +401,8 @@ export default function ReviewPanel({ review, loading }) {
           <p>“{highlight(message, result.vague_words.map((vague) => vague.word))}”</p>
         </div>
 
+        {result.examples?.length > 0 && <ExampleSites examples={result.examples} />}
+
         <div className="review-columns">
           <div>
             <Group tone="confirmed" title="Confirmed" count={confirmed.length}>
@@ -446,6 +475,7 @@ export default function ReviewPanel({ review, loading }) {
                   {edited.map((question, i) => (
                     <li key={question.id} style={{ '--i': i }}>
                       <span className={`question-tag tag-${question.tag.replace(' ', '-').toLowerCase()}`}>{question.tag}</span>
+                      {question.source === 'example' && <span className="example-tag is-inline">From the client’s example</span>}
                       <div className="question-edit">
                         <EditLine value={question.text} label={`Question ${i + 1}`} placeholder="Type your question" autoFocus={question.added && !question.text} onChange={(text) => updateQuestion(question.id, { text })} />
                         <RemoveButton label={`Remove question ${i + 1}`} onClick={() => changeQuestions(edited.filter((other) => other.id !== question.id))} />

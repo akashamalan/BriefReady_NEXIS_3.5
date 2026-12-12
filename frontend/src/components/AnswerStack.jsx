@@ -49,7 +49,7 @@ function Preview({ entry }) {
   )
 }
 
-export function AnsweredCard({ item, index, total, business, children }) {
+export function AnsweredCard({ item, index, total, business, forClient = false, children }) {
   const { sketches, visual } = drawings(item)
   const options = item.options ?? []
   const picked = item.picked ?? []
@@ -64,6 +64,7 @@ export function AnsweredCard({ item, index, total, business, children }) {
         </span>
         {answered ? <span className="answer-done"><Mark /> Answered</span> : <span className="answer-help">Not answered</span>}
       </div>
+      {item.source === 'example' && <p className="example-tag">From the example {forClient ? 'you' : 'they'} gave{item.example ? ` · ${item.example}` : ''}</p>}
       <h2>{item.question}</h2>
       {options.length > 0 && (
         <div className={visual ? 'answer-pictures' : 'answer-options'} role={item.multi ? 'group' : 'radiogroup'} aria-label={item.question}>
@@ -142,6 +143,58 @@ function useNotes(entry, editable) {
   return { notes, status, change, save }
 }
 
+// A yes/no question as the trait it confirms: "That site has X. Do you want both?" becomes "That site has X".
+function asTrait(question) {
+  const meaning = question.match(/^Is this what you mean by ([^:]+):\s*(.+?)\?$/i)
+  if (meaning) return `"${meaning[1].trim()}" means: ${meaning[2].trim()}`
+  return question.replace(/\s*(Do|Would|Should|Is|Are|Want)\b[^.?]*\?$/i, '').replace(/[.?]$/, '').trim() || question
+}
+
+// What the client said about the website they pointed at. A trait counts only once they say yes.
+function ExampleAnswers({ entry }) {
+  const [copied, setCopied] = useState(false)
+  const asked = entry.answers.filter((item) => item.source === 'example')
+  if (!asked.length) return null
+  const isYesNo = (item) => (item.options ?? []).includes('Yes')
+  const said = (word) => asked.filter((item) => isYesNo(item) && (item.picked ?? []).includes(word))
+  const yes = said('Yes')
+  const no = said('No')
+  const open = asked.filter((item) => isYesNo(item) && !yes.includes(item) && !no.includes(item))
+  const kind = asked.find((item) => !isYesNo(item) && (item.picked ?? []).length)
+  const sites = [...new Set(asked.map((item) => item.example).filter(Boolean))]
+
+  async function copy() {
+    const lines = [`Style from the client's example (${sites.join(', ')}), confirmed by the client:`, ...yes.map((item) => `- ${asTrait(item.question)}`)]
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <section className="example-answers">
+      <header>
+        <strong>From the example they gave</strong>
+        <small>{sites.join(', ')}{kind ? ` · ${kind.picked[0]}` : ''}</small>
+      </header>
+      <p>Only what they said yes to goes into the brief.</p>
+      {yes.length > 0 && (
+        <ul className="is-yes">{yes.map((item) => <li key={item.question}><b>Yes</b>{item.question}</li>)}</ul>
+      )}
+      {no.length > 0 && (
+        <ul className="is-no">{no.map((item) => <li key={item.question}><b>No</b>{item.question}</li>)}</ul>
+      )}
+      {open.length > 0 && (
+        <ul className="is-open">{open.map((item) => <li key={item.question}><b>{(item.picked ?? [])[0] || 'No answer'}</b>{item.question}</li>)}</ul>
+      )}
+      {yes.length > 0 && <button type="button" className="send-quiet" onClick={copy}>{copied ? 'Copied' : 'Copy the confirmed traits for the brief'}</button>}
+    </section>
+  )
+}
+
 function AnswerView({ entry, editable, onClose, start = 'answers' }) {
   const closeRef = useRef(null)
   const [mode, setMode] = useState(start)
@@ -206,6 +259,8 @@ function AnswerView({ entry, editable, onClose, start = 'answers' }) {
         {wide ? (
           <Mockup entry={entry} plan={mockup.plan} status={mockup.status} error={mockup.error} onRetry={mockup.generate} />
         ) : (
+          <>
+          <ExampleAnswers entry={entry} />
           <ol className="answer-list">
             {entry.answers.map((item, i) => (
               <AnsweredCard key={i} item={item} index={i} total={entry.answers.length} business={entry.business}>
@@ -225,6 +280,7 @@ function AnswerView({ entry, editable, onClose, start = 'answers' }) {
               </AnsweredCard>
             ))}
           </ol>
+          </>
         )}
       </div>
     </div>,
