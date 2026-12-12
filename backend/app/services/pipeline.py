@@ -1,7 +1,7 @@
 from app import config
 from app.schemas import ReviewResponse
 from app.services import brief, checklist, vague_words
-from app.services.ai import analyse, write_questions
+from app.services.ai import AIUnavailable, analyse, write_questions
 from app.services.context import describe_context
 from app.services.examples import example_questions
 from app.services.quote_check import check_quotes
@@ -197,7 +197,15 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     text = clean_text(raw_text, attachments)
     website_text = read_website(business.website) if business and business.website else ""
     context = describe_context(client_type, presence, business, website_text)
-    analysis = analyse(text, context)
+    try:
+        analysis = analyse(text, context)
+        basic = False
+    except AIUnavailable:
+        # Every AI is busy or down. Still give a review from the parts that need no AI: the
+        # checklist (everything counts as not yet confirmed), vague words, trade profiles and
+        # the standard questions. The page says it is a basic review.
+        analysis = {"business_type": "other", "items": [], "trade": ""}
+        basic = True
     business_type = business_type or analysis["business_type"]
 
     decisions = checklist.load_decisions()
@@ -260,4 +268,5 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     result["examples"] = examples
     result["trade"] = name or trade
     result["profile"] = profile["id"] if profile else ""
+    result["basic"] = basic
     return ReviewResponse.model_validate(result)

@@ -160,6 +160,8 @@ class ReviewResponse(BaseModel):
     trade: str = ""
     profile: str = ""
     examples: list[ExampleSite] = Field(default_factory=list)
+    # True when the AI was down and the review was made from the checklist and profiles alone.
+    basic: bool = False
 
     _check_business_type = field_validator("business_type")(known_business_type)
 
@@ -170,7 +172,7 @@ Short = Annotated[str, StringConstraints(max_length=20)]
 
 class AnswerItem(BaseModel):
     question: str = Field(..., max_length=300)
-    answer: str = Field("", max_length=1200)
+    answer: str = Field("", max_length=2000)
     # What the client saw and tapped, so the freelancer can be shown the same cards.
     # All optional: answers sent before these existed still load.
     gap: str = Field("", max_length=40)

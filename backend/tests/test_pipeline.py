@@ -67,10 +67,12 @@ def test_brief_vague_words_and_questions_are_filled(fake_ai):
     assert result.deliverables == ["Needs a website"]
 
 
-def test_ai_failure_is_passed_up(monkeypatch):
+def test_ai_failure_gives_a_basic_review(monkeypatch):
     def broken(text, context=""):
         raise AIUnavailable("The AI is busy, try the example.")
 
     monkeypatch.setattr(pipeline, "analyse", broken)
-    with pytest.raises(AIUnavailable):
-        pipeline.run_review(MESSAGE)
+    result = pipeline.run_review(MESSAGE)
+    assert result.basic is True
+    assert result.items == []
+    assert result.questions
