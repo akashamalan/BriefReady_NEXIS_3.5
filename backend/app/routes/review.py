@@ -3,10 +3,11 @@ import logging
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData, NotesRequest, RatingRequest
+from app.schemas import AnswersRequest, FileRequest, ImageRequest, ImageText, InboxEntry, InboxResponse, ReviewRequest, ReviewResponse, SavedResponse, SavedReview, SaveReviewRequest, LinkCode, LinkData, MockupPlan, MockupRequest, NotesRequest, RatingRequest
 from app.services import inbox as inbox_store
 from app.services import links as link_store
 from app.services import ratings as rating_store
+from app.services.mockup import make_plan
 from app.services import saved as saved_store
 from app.services.database import database_status
 from app.services.files import InvalidFile, read_pdf
@@ -202,4 +203,13 @@ def rating_stats() -> dict | JSONResponse:
         return rating_store.stats()
     except Exception:
         log.exception("Reading rating results failed")
+        return error_reply(500, UNEXPECTED_ERROR)
+
+
+@router.post("/mockup", response_model=MockupPlan, dependencies=[Depends(limit("mockup"))])
+def mockup(request: MockupRequest) -> MockupPlan | JSONResponse:
+    try:
+        return MockupPlan(**make_plan(request.business, [item.model_dump() for item in request.answers]))
+    except Exception:
+        log.exception("Making the mock-up failed")
         return error_reply(500, UNEXPECTED_ERROR)

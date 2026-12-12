@@ -202,6 +202,41 @@ class RatingRequest(BaseModel):
     previous: int = Field(0, ge=-1, le=1)
 
 
+class MockupRequest(BaseModel):
+    business: str = Field("", max_length=120)
+    answers: list[AnswerItem] = Field(..., min_length=1, max_length=20)
+
+
+class MockupSection(BaseModel):
+    type: str
+    title: str = ""
+    items: list[str] = Field(default_factory=list)
+    wants: str = ""  # what the client asked for, shown with an arrow
+    note: str = ""  # how to build it, for the designer
+
+
+class MockupPage(BaseModel):
+    name: str
+    sections: list[MockupSection]
+
+
+class MockupCheck(BaseModel):
+    question: str
+    answer: str = ""
+    place: str = ""  # such as "Home · 2", "To-do list", or "" when the mockup does not show it
+    page: str = ""
+    state: str  # shown, todo, missing, open or skipped
+
+
+class MockupPlan(BaseModel):
+    brand: str = ""
+    pages: list[MockupPage]
+    build: list[str] = Field(default_factory=list)
+    ask: list[str] = Field(default_factory=list)
+    source: str = "ai"
+    checks: list[MockupCheck] = Field(default_factory=list)
+
+
 class LinkCode(BaseModel):
     code: str
 
