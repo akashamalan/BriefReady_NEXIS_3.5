@@ -77,6 +77,20 @@ Each part of the app, the work in the code behind it, and how to try it.
 File names without a full path are under `backend/app/` or `frontend/src/`.
 To run it yourself, follow "Run it on your computer" below.
 
+### Mockup from the client's answers
+
+When a client's answers arrive, the designer opens them from the Saved panel or the Inbox. They open as a pop-up over the page. The **Generate mockup** button makes a plain grey layout of the website the client described, built from the answers only.
+- **Name and address:** The mockup uses the business name from Google Maps or the message, or one the AI finds in the answers, and shows it with a matching web address such as nexis.com.
+- **Loading checks:** While the AI works, a see-through, website-shaped loading window shines next to a list of real checks on the answers, each with a ring that turns into a tick when it finishes. The checks cover how many were answered, the name, the pages, the look, the features and the client's own notes.
+- **Layout:** Each page has numbered sections that appear in order. A blue curved arrow then points from each "Client wants" note to its section; grey notes are the AI's ideas.
+- **Works like a site:** The menu, logo, footer, buttons and cards move between pages. A button with no page of its own, such as "Book a Table", opens the form. Forms can be typed in.
+- **Questions for the client:** Anything skipped, "not sure" or missing becomes a short question the AI writes for the client, ready to copy and send.
+- **Saved card:** Once made, the mockup shows on the client's card in Saved and the Inbox. It is kept in this browser.
+- **Every answer, checked:** Below the layout, every answer is checked against the mockup. The list shows where each one appears (click to jump to it), whether it went to the to-do list, or that it is still missing or was skipped.
+- **Busy AI:** If the AI is busy, a basic layout from the pages the client picked is shown instead.
+
+Nothing is stored on the server. Route: `POST /mockup`.
+
 ## Business-aware questions
 
 Round 3 improvement: the questions should fit the client's trade, not just any business.
