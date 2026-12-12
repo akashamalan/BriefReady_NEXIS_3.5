@@ -110,3 +110,7 @@ export async function saveNotes(inbox, entryId, notes) {
 export function rateQuestion({ key, label, text, vote, previous }) {
   return post('/ratings', { key, label, text, vote, previous })
 }
+
+export function generateMockup(business, answers) {
+  return post('/mockup', { business, answers })
+}

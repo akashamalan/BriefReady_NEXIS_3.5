@@ -2,9 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Mark, Option } from '@/components/AnswerChoices'
+import Mockup, { GenerateButton, MockupPreview } from '@/components/Mockup'
 import Wireframe from '@/components/Wireframe'
 import { readInbox, saveNotes } from '@/lib/api'
 import { inboxId } from '@/lib/inbox'
+import { useMockup, useSavedMockup } from '@/lib/mockup'
 import { sketchFor } from '@/lib/sketches'
 
 function drawings(item) {
@@ -140,20 +142,31 @@ function useNotes(entry, editable) {
   return { notes, status, change, save }
 }
 
-function AnswerView({ entry, editable, onClose }) {
+function AnswerView({ entry, editable, onClose, start = 'answers' }) {
   const closeRef = useRef(null)
+  const [mode, setMode] = useState(start)
+  const mockup = useMockup(entry)
   const { notes, status, change, save } = useNotes(entry, editable)
   const close = useCallback(() => {
     save()
     onClose()
   }, [save, onClose])
 
+  function showMockup() {
+    setMode('mockup')
+    mockup.generate()
+  }
+
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
+    // Opened from the card's button: make one straight away unless this browser already has it.
+    if (start === 'mockup' && !mockup.plan) mockup.generate()
+    // Only on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    // Capture, so Escape closes only this page and not the drawer under it.
+    // Capture, so Escape closes only this pop-up and not the drawer under it.
     const onKey = (event) => {
       if (event.key !== 'Escape') return
       event.stopPropagation()
@@ -163,36 +176,56 @@ function AnswerView({ entry, editable, onClose }) {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [close])
 
+  const wide = mode === 'mockup'
   return createPortal(
-    <div className="answer-view" role="dialog" aria-modal="true" aria-label="Client’s answers" data-lenis-prevent>
-      <div className="answer-view-inner">
+    <div className="answer-view" role="dialog" aria-modal="true" aria-label="Client’s answers" data-lenis-prevent onClick={(event) => event.target === event.currentTarget && close()}>
+      <div className={`answer-view-inner${wide ? ' is-wide' : ''}`}>
         <header className="answer-view-head">
           <div>
-            <h2>{entry.business || 'Your client'}</h2>
-            <p>Exactly what they chose and wrote.</p>
+            {wide && (
+              <button type="button" className="answer-back" onClick={() => setMode('answers')}>
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                Back to the answers
+              </button>
+            )}
+            <h2>{entry.business || (wide && mockup.plan?.brand) || 'Your client'}</h2>
+            <p>{wide ? 'The website they described, as a grey layout for you to build from.' : 'Exactly what they chose and wrote.'}</p>
             <p role="status">{status}</p>
           </div>
-          <button ref={closeRef} type="button" className="send-quiet" onClick={close}>Close</button>
+          <div className="answer-view-actions">
+            <GenerateButton
+              busy={mockup.status === 'loading' || mockup.status === 'checked'}
+              label={wide ? (mockup.plan ? 'Generate again' : 'Generate mockup') : mockup.plan ? 'View mockup' : 'Generate mockup'}
+              onClick={wide || !mockup.plan ? showMockup : () => setMode('mockup')}
+            />
+            <button ref={closeRef} type="button" className="answer-close" onClick={close} aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
+          </div>
         </header>
-        <ol className="answer-list">
-          {entry.answers.map((item, i) => (
-            <AnsweredCard key={i} item={item} index={i} total={entry.answers.length} business={entry.business}>
-              {editable ? (
-                <label className="own-note">
-                  Your note
-                  <textarea rows={2} maxLength={500} value={notes[i]} placeholder="Only you see this" onChange={(event) => change(i, event.target.value)} onBlur={save} />
-                </label>
-              ) : (
-                notes[i] && (
-                  <p className="own-note">
+        {wide ? (
+          <Mockup entry={entry} plan={mockup.plan} status={mockup.status} error={mockup.error} onRetry={mockup.generate} />
+        ) : (
+          <ol className="answer-list">
+            {entry.answers.map((item, i) => (
+              <AnsweredCard key={i} item={item} index={i} total={entry.answers.length} business={entry.business}>
+                {editable ? (
+                  <label className="own-note">
                     Your note
-                    <span>{notes[i]}</span>
-                  </p>
-                )
-              )}
-            </AnsweredCard>
-          ))}
-        </ol>
+                    <textarea rows={2} maxLength={500} value={notes[i]} placeholder="Only you see this" onChange={(event) => change(i, event.target.value)} onBlur={save} />
+                  </label>
+                ) : (
+                  notes[i] && (
+                    <p className="own-note">
+                      Your note
+                      <span>{notes[i]}</span>
+                    </p>
+                  )
+                )}
+              </AnsweredCard>
+            ))}
+          </ol>
+        )}
       </div>
     </div>,
     document.body,
@@ -200,12 +233,13 @@ function AnswerView({ entry, editable, onClose }) {
 }
 
 export default function AnswerStack({ entry, editable = false }) {
-  const [open, setOpen] = useState(false)
-  const hide = useCallback(() => setOpen(false), [])
+  const [open, setOpen] = useState('')
+  const hide = useCallback(() => setOpen(''), [])
   const answered = entry.answers.filter((item) => item.answer).length
+  const saved = useSavedMockup(entry)
   return (
     <div className="answer-stack">
-      <button type="button" className="stack-cards" onClick={() => setOpen(true)}>
+      <button type="button" className="stack-cards" onClick={() => setOpen('answers')}>
         <span className="stack-top">
           <Preview entry={entry} />
           <span className="stack-open">
@@ -214,7 +248,8 @@ export default function AnswerStack({ entry, editable = false }) {
           </span>
         </span>
       </button>
-      {open && <AnswerView entry={entry} editable={editable} onClose={hide} />}
+      {saved ? <MockupPreview entry={entry} plan={saved} onOpen={() => setOpen('mockup')} /> : <GenerateButton small onClick={() => setOpen('mockup')} />}
+      {open && <AnswerView entry={entry} editable={editable} onClose={hide} start={open} />}
     </div>
   )
 }
