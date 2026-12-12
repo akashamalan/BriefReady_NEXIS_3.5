@@ -8,6 +8,9 @@ import { fetchDropId, readInbox } from '@/lib/api'
 const ID_KEY = 'briefready-inbox'
 const ITEMS_KEY = 'briefready-inbox-items'
 const NOTIFY_KEY = 'briefready-notify'
+// Answers the freelancer removed. The server keeps them until they expire, so without this list
+// they would come back the next time the inbox is checked.
+const REMOVED_KEY = 'briefready-inbox-removed'
 const CHANGE = 'briefready-inbox-change'
 const POLL_MS = 15000
 
@@ -56,6 +59,19 @@ function loadItems() {
   }
 }
 
+export function removedIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(REMOVED_KEY) ?? '[]')
+    return Array.isArray(ids) ? ids : []
+  } catch {
+    return []
+  }
+}
+
+function forget(id) {
+  localStorage.setItem(REMOVED_KEY, JSON.stringify([id, ...removedIds().filter((each) => each !== id)].slice(0, 300)))
+}
+
 function saveItems(items) {
   localStorage.setItem(ITEMS_KEY, JSON.stringify(items.slice(0, 100)))
   window.dispatchEvent(new Event(CHANGE))
@@ -88,7 +104,7 @@ async function checkForAnswers() {
   const items = loadItems()
   const since = items.filter((item) => item.kind === 'answers').reduce((latest, item) => Math.max(latest, item.created ?? 0), 0)
   const entries = await readInbox(inboxId(), since)
-  const known = new Set(items.map((item) => item.id))
+  const known = new Set([...items.map((item) => item.id), ...removedIds()])
   const fresh = entries.filter((entry) => !known.has(entry.id))
   if (!fresh.length) return []
   saveItems([
@@ -127,7 +143,10 @@ export function useInbox() {
   }, [])
 
   const markAllRead = useCallback(() => saveItems(loadItems().map((item) => ({ ...item, read: true }))), [])
-  const remove = useCallback((id) => saveItems(loadItems().filter((item) => item.id !== id)), [])
+  const remove = useCallback((id) => {
+    forget(id)
+    saveItems(loadItems().filter((item) => item.id !== id))
+  }, [])
 
   return { items, unread: items.filter((item) => !item.read).length, notify, setNotify, markAllRead, remove }
 }

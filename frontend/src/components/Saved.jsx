@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AnswerStack from '@/components/AnswerStack'
 import { deleteSaved, readInbox, readSaved, saveReview } from '@/lib/api'
-import { inboxId, privateLink } from '@/lib/inbox'
+import { inboxId, removedIds, privateLink } from '@/lib/inbox'
 import { newSaved, SAVED_CHANGE, seenSaved } from '@/lib/savedNotice'
 import { holdPageScroll } from '@/lib/smoothScroll'
 
@@ -120,7 +120,11 @@ export default function Saved() {
       })
       .catch(() => setFailed(true))
     readInbox(inboxId())
-      .then(setAnswers)
+      .then((list) => {
+        // Answers removed in the Inbox stay hidden here too.
+        const removed = new Set(removedIds())
+        setAnswers(list.filter((entry) => !removed.has(entry.id)))
+      })
       .catch(() => setFailed(true))
   }, [])
 
