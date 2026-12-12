@@ -29,5 +29,10 @@
   {"word": "some", "question": "Which ones exactly?"},
   {"word": "etc", "question": "Can you list everything you want included?"},
   {"word": "and so on", "question": "Can you list everything you want included?"},
-  {"word": "latest", "question": "Which recent websites or features do you have in mind?"}
+  {"word": "latest", "question": "Which recent websites or features do you have in mind?"},
+  {"word": "premium", "question": "What makes a site feel premium to you: big photos, few words, dark colours, or something else?"},
+  {"word": "luxury", "question": "Can you share a website that feels luxury to you, and say what you like about it?"},
+  {"word": "classy", "question": "Does classy mean calm colours, elegant fonts, or few words? Can you share an example?"},
+  {"word": "elegant", "question": "Does elegant mean soft colours, a serif font, or lots of white space?"},
+  {"word": "minimal", "question": "Does minimal mean few pages, few words, or a plain look with lots of white space?"}
 ]
