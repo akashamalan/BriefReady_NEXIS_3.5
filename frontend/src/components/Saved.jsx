@@ -29,6 +29,7 @@ function EditReview({ review, onDone, onCancel }) {
 
   async function save(event) {
     event.preventDefault()
+    if (status === 'saving') return
     setStatus('saving')
     try {
       await saveReview({

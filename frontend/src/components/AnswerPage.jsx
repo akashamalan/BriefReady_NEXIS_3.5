@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import wordmark from '@/assets/briefready-wordmark.svg'
 import { AnsweredCard } from '@/components/AnswerStack'
 import Background from '@/components/Background'
@@ -125,6 +125,7 @@ export default function AnswerPage() {
   const [answers, setAnswers] = useState([])
   const [copied, setCopied] = useState('')
   const [sending, setSending] = useState('idle')
+  const sendingNow = useRef(false)
   const [sheet, setSheet] = useState(false)
   const [sent, setSent] = useState(null)
   const [checked, setChecked] = useState(false)
@@ -187,7 +188,9 @@ export default function AnswerPage() {
   }
 
   async function send() {
-    if (!allDone || sending === 'sending') return
+    // The ref stops a double tap sending the answers twice before the page redraws.
+    if (!allDone || sending === 'sending' || sendingNow.current) return
+    sendingNow.current = true
     setSending('sending')
     try {
       const pairs = answerPairs(questions, answers)
@@ -197,6 +200,8 @@ export default function AnswerPage() {
       setSending('sent')
     } catch {
       setSending('failed')
+    } finally {
+      sendingNow.current = false
     }
   }
 

@@ -1,5 +1,5 @@
 // The mockup plan for one client's answers: made by the AI on request, remembered in this browser.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { generateMockup } from '@/lib/api'
 
 const cacheKey = (entry) => `briefready-mockup-${entry.id}`
@@ -20,7 +20,12 @@ export function useMockup(entry) {
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
+  // One mockup at a time: a second press while the first is being made does nothing.
+  const busy = useRef(false)
+
   const generate = useCallback(async () => {
+    if (busy.current) return
+    busy.current = true
     setStatus('loading')
     setError('')
     const started = Date.now()
@@ -40,6 +45,8 @@ export function useMockup(entry) {
     } catch (failure) {
       setError(failure.message || 'Could not make the mockup. Try again.')
       setStatus('failed')
+    } finally {
+      busy.current = false
     }
   }, [entry])
 

@@ -76,9 +76,21 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
     }
   }
 
+  // Set on the first click, before the page redraws, so a double click sends one review, not two.
+  const submitting = useRef(false)
+
   async function submit(event) {
     event.preventDefault()
-    if (loading || reading) return
+    if (loading || reading || submitting.current) return
+    submitting.current = true
+    try {
+      await sendReview()
+    } finally {
+      submitting.current = false
+    }
+  }
+
+  async function sendReview() {
     const current = filesRef.current
     let imageCount = 0
     const named = current.map((item) => ({ item, name: item.kind === 'pdf' ? item.name : `image ${++imageCount}` }))
@@ -89,7 +101,7 @@ export default function BriefForm({ form, setForm, onSubmit, onOpenMaps, onClear
       if (text) attachments.push({ name, text: text.slice(0, 6000) })
     }
     setReading(false)
-    onSubmit(attachments, current.length)
+    await onSubmit(attachments, current.length)
   }
 
   function handlePaste(event) {
