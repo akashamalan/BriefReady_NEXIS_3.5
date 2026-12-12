@@ -222,7 +222,8 @@ function AnswerView({ entry, editable, onClose, start = 'answers' }) {
   useEffect(() => {
     // Capture, so Escape closes only this pop-up and not the drawer under it.
     const onKey = (event) => {
-      if (event.key !== 'Escape') return
+      // The project document sits on top and closes first.
+      if (event.key !== 'Escape' || document.querySelector('.pdoc-layer')) return
       event.stopPropagation()
       close()
     }

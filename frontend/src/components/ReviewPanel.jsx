@@ -159,9 +159,9 @@ function ReviewIntro() {
         </blockquote>
         <figcaption>
           <dl className="note-key">
-            <dt className="is-clear">Clear</dt><dd>menu, orders</dd>
-            <dt className="is-unclear">Unclear</dt><dd>modern</dd>
-            <dt className="is-missing">Missing</dt><dd>deadline, budget</dd>
+            <div><dt className="is-clear">Clear</dt><dd>menu, orders</dd></div>
+            <div><dt className="is-unclear">Unclear</dt><dd>modern</dd></div>
+            <div><dt className="is-missing">Missing</dt><dd>deadline, budget</dd></div>
           </dl>
         </figcaption>
       </figure>

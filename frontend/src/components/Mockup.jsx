@@ -1,6 +1,8 @@
 // A grey wireframe of the client's website, planned by the AI from their answers, for the designer.
 // Grey boxes show the layout, and its menu, buttons and forms work. Numbered blue notes point at what the client asked for.
 // Below it, every answer is checked: where the mockup shows it, or that it is still missing.
+import ProjectDoc from '@/components/ProjectDoc'
+import { docText } from '@/lib/projectDoc'
 import { designStyle, pickedDesign } from '@/lib/designs'
 import { useEffect, useRef, useState } from 'react'
 
@@ -400,28 +402,13 @@ const PLACE_TEXT = {
   skipped: 'Skipped. In the questions below',
 }
 
-function planText(plan, name) {
-  const lines = [`Website mockup for ${name || 'the client'} (a grey layout, not the final design)`, '']
-  plan.pages.forEach((page) => {
-    lines.push(`Page: ${page.name}`)
-    page.sections.forEach((section, i) => {
-      const detail = section.items.length ? `: ${section.items.join(', ')}` : ''
-      lines.push(`  ${i + 1}. ${section.title || section.type}${detail}`)
-      if (section.wants) lines.push(`     Client wants: ${section.wants}`)
-      if (section.note) lines.push(`     How: ${section.note}`)
-    })
-    lines.push('')
-  })
-  lines.push('What to build', ...plan.build.map((item) => `- ${item}`), '', 'Questions for the client', ...plan.ask.map((item) => `- ${item}`))
-  return lines.join('\n')
-}
-
 export default function Mockup({ entry, plan, status, error, onRetry }) {
   const [page, setPage] = useState(0)
   const [done, setDone] = useState([])
   const [copied, setCopied] = useState('')
   const [toast, setToast] = useState('')
   const [themed, setThemed] = useState(true)
+  const [docOpen, setDocOpen] = useState(false)
   const board = useRef(null)
   const theirs = pickedDesign(entry.answers)
 
@@ -522,6 +509,10 @@ export default function Mockup({ entry, plan, status, error, onRetry }) {
             {wanted} {wanted === 1 ? 'thing' : 'things'} the client asked for
           </span>
         )}
+        <button type="button" className="mk-doc-open" onClick={() => setDocOpen(true)}>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14 3v5h5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+          Project document
+        </button>
       </p>
 
       <div className="mk-board" key={current.name} ref={board}>
@@ -595,7 +586,18 @@ export default function Mockup({ entry, plan, status, error, onRetry }) {
           </section>
         )}
       </div>
-      <button type="button" className="send-quiet mk-copy" onClick={() => copy('plan', planText(plan, name))}>{copied === 'plan' ? 'Copied' : 'Copy the plan as text'}</button>
+      <div className="mk-doc-row">
+        <button type="button" className="send-primary" onClick={() => setDocOpen(true)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          Project document
+        </button>
+        <button type="button" className="send-quiet" onClick={() => copy('plan', docText({ name, entry, plan, theirs }))}>
+          {copied === 'plan' ? 'Copied' : 'Copy the plan as text'}
+        </button>
+      </div>
+      {docOpen && (
+        <ProjectDoc entry={entry} plan={plan} name={name} domain={domainOf(name)} drawSection={(section) => <Block section={section} go={() => {}} />} onClose={() => setDocOpen(false)} />
+      )}
     </div>
   )
 }

@@ -1039,7 +1039,10 @@ mark { padding: 0 0.15em; color: inherit; background: #fff0b3; border-radius: 4p
 .intro-note { margin: 0; padding: 16px 18px 14px; background: #fffdf8; border: 1px solid #ebe5d6; border-radius: 6px; box-shadow: 0 1px 0 #f3eee2, 0 10px 18px -16px rgb(60 45 20 / 0.45); }
 .intro-note blockquote { margin: 0; font-size: 14.5px; line-height: 1.9; color: var(--ink); }
 .intro-note figcaption { margin-top: 12px; padding-top: 10px; border-top: 1px solid #ece6d8; }
-.note-key { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-size: 12.5px; line-height: 1.5; }
+/* The key is one row of three columns, name above its words, so the sample stays short. */
+.note-key { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 14px; margin: 0; font-size: 12.5px; line-height: 1.45; }
+.note-key > div { display: grid; gap: 1px; }
+.note-key dd { font-size: 12px; }
 .note-key dt { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .note-key dt::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 2px; opacity: 0.55; }
 /* Dim tones of the marks above: the highlighter, the pen circle, and red for what is missing. */
@@ -1504,7 +1507,11 @@ a.send-primary { text-decoration: none; }
 .mk-lists .is-ask h3 small { display: block; margin-top: 2px; font-weight: 500; }
 .mk-lists .is-ask ol { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 .mk-ask-copy { justify-self: start; }
-.mk-copy { justify-self: center; padding: 0 20px; }
+/* The way into the project document: a small button above the mockup, and a row of round buttons under it. */
+.mk-doc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mk-doc-row button { flex: none; width: auto; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; }
+.mk-doc-open { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; font-size: 12.5px; font-weight: 600; color: var(--ink); background: #fff; border: 1px solid var(--card-line); border-radius: 999px; cursor: pointer; }
+.mk-doc-open:hover { border-color: var(--field-line); }
 
 /* While the AI plans: a see-through, website-shaped window with the same shine as loading images,
    beside a white task list. Several checks run at once, each with its own status mark. */
@@ -1633,3 +1640,121 @@ a.send-primary { text-decoration: none; }
 .crash-screen h1 { margin: 0 0 8px; font-size: 20px; }
 .crash-screen p { margin: 0 0 18px; color: var(--muted); }
 .crash-screen button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* The project document: a plain page on a quiet grey, in the app's own type and colours. */
+.pdoc-layer { position: fixed; inset: 0; z-index: 95; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 48px; background: #e9edf3; animation: overlay-in 220ms ease both; }
+.pdoc-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(900px, 100%); margin: 0 auto 14px; padding: 8px 8px 8px 18px; font-size: 13px; font-weight: 600; color: var(--ink-soft); background: rgb(255 255 255 / 0.86); backdrop-filter: blur(10px); border: 1px solid #dde3ec; border-radius: 999px; box-shadow: 0 10px 30px -22px rgb(19 29 52 / 0.5); }
+.pdoc-bar > div { display: flex; align-items: center; gap: 8px; }
+.pdoc-bar .send-primary, .pdoc-bar .send-quiet { flex: none; height: 36px; border-radius: 999px; }
+.pdoc { width: min(900px, 100%); margin: 0 auto; padding: 0 48px 40px; color: var(--ink); background: #fff; border-radius: 30px; box-shadow: 0 30px 70px -40px rgb(19 29 52 / 0.45); }
+.pdoc-cover { position: relative; margin: 0 -48px 28px; padding: 40px 48px 64px; background: linear-gradient(160deg, #edf2fd 0%, #f6f8fc 60%); border-radius: 30px 30px 0 0; clip-path: ellipse(120% 100% at 50% 0%); }
+.pdoc-wordmark { display: block; width: 150px; height: auto; margin-bottom: 34px; }
+.pdoc-kicker { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.pdoc-cover h1 { margin: 0; font-size: clamp(34px, 5vw, 48px); font-weight: 650; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.pdoc-meta { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+.pdoc-lead { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.pdoc-card { padding: 18px 20px; background: #f6f8fb; border: 1px solid #e4e9f1; border-radius: 22px; }
+.pdoc-card h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0 0 12px; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.pdoc-card h3 small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.pdoc-h2 { display: flex; align-items: center; gap: 12px; margin: 40px 0 14px; font-size: 22px; font-weight: 650; letter-spacing: -0.025em; }
+.pdoc-h2 span { display: grid; place-items: center; width: 30px; height: 30px; font-size: 14px; color: #fff; background: var(--ink); border-radius: 10px 10px 10px 3px; }
+
+.pdoc-glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pdoc-glance .pdoc-card { display: grid; align-content: start; gap: 4px; }
+.pdoc-glance .pdoc-card:first-child { border-radius: 22px 22px 22px 6px; }
+.pdoc-glance small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.pdoc-glance strong { font-size: 18px; font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pdoc-glance p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.pdoc-swatches { display: grid; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
+.pdoc-swatches > span { display: flex; align-items: center; gap: 7px; }
+.pdoc-swatches i { width: 14px; height: 14px; border: 1px solid rgb(19 29 52 / 0.15); border-radius: 5px; }
+.pdoc-swatches code { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+.pdoc-groups { columns: 2 330px; column-gap: 14px; }
+.pdoc-group { display: inline-block; width: 100%; margin: 0 0 14px; break-inside: avoid; }
+.pdoc-group ul, .pdoc-example ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pdoc-answer { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid #e4e9f1; }
+.pdoc-answer:first-child { padding-top: 0; border-top: 0; }
+.pdoc-q { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.pdoc-a { display: flex; flex-wrap: wrap; gap: 6px; }
+.pdoc-chip { padding: 3px 10px; font-size: 13px; font-weight: 600; color: var(--ink); background: #fff; border: 1px solid #d9e0ec; border-radius: 999px; }
+.pdoc-said { font-size: 13.5px; font-weight: 500; }
+.pdoc-none { font-size: 13px; font-style: italic; color: #8b95a7; }
+.pdoc-note { margin: 0; padding: 7px 10px; font-size: 13px; line-height: 1.45; background: #fffdf6; border: 1px solid #efe6cf; border-radius: 12px 12px 12px 3px; }
+.pdoc-note b { margin-right: 4px; font-weight: 600; color: #8a6528; }
+.pdoc-place { justify-self: start; font-size: 11.5px; font-weight: 600; }
+.pdoc-place::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: currentColor; border-radius: 50%; }
+.pdoc-place.is-shown { color: #3f7a5b; }
+.pdoc-place.is-open { color: #9a6a1f; }
+
+.pdoc-example { margin-bottom: 14px; border-radius: 22px 22px 22px 6px; }
+.pdoc-example li { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; line-height: 1.45; }
+.pdoc-example li b { justify-self: start; padding: 2px 9px; white-space: nowrap; font-size: 11.5px; border-radius: 999px; }
+.pdoc-example .is-yes b { color: #2f6b4c; background: #e3f2ea; }
+.pdoc-example .is-no b { color: #8f4a42; background: #f7e6e3; }
+.pdoc-example .is-open b { color: #85601f; background: #f6eedc; }
+
+/* Each page of the website: a tab with a curved join, a still picture, and what each numbered part is for. */
+.pdoc-sheet { --sheet: #f2f5f9; position: relative; margin: 46px 0 0; background: var(--sheet); border-radius: 0 26px 26px 26px; }
+.pdoc-tab { position: absolute; bottom: 100%; left: 0; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 20px; font-size: 13px; color: var(--muted); background: var(--sheet); border-radius: 16px 16px 0 0; }
+.pdoc-tab b { color: var(--ink); }
+.pdoc-tab::after { content: ''; position: absolute; right: -18px; bottom: 0; width: 18px; height: 18px; background: radial-gradient(circle at 100% 0, transparent 17.5px, var(--sheet) 18px); }
+.pdoc-sheet-body { padding: 22px 24px 26px; }
+.pdoc-shot { margin: 0 0 22px; pointer-events: none; }
+.pdoc-shot .mk-window, .pdoc-shot .mk-section { animation: none; }
+.pdoc-shot .mk-window { width: 620px; max-width: none; zoom: var(--shot, 1); }
+/* Keep the desktop layout inside the picture at every screen size. */
+.pdoc-shot .mk-hero { grid-template-columns: 1.1fr 1fr; }
+.pdoc-shot .mk-cards, .pdoc-shot .mk-gallery { grid-template-columns: repeat(3, 1fr); }
+.pdoc-shot .mk-quotes { grid-template-columns: repeat(2, 1fr); }
+.pdoc-shot .mk-nav > span:last-child { flex-wrap: nowrap; white-space: nowrap; }
+.pdoc-shot .mk-nav > span:last-child { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #6b7587; }
+.pdoc-shot .mk-nav .is-here { color: inherit; font-weight: 600; }
+.pdoc-shot .mk-num { z-index: 1; }
+.pdoc-shot .mk-section.is-wanted .mk-num { background: var(--accent); }
+.pdoc-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pdoc-parts li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 12px 14px; background: #fff; border-radius: 16px 16px 16px 4px; break-inside: avoid; }
+.pdoc-part-num { display: grid; place-items: center; width: 24px; height: 24px; font-size: 12px; font-weight: 700; color: #fff; background: #1f2633; border-radius: 50%; }
+.pdoc-parts li.is-wanted .pdoc-part-num { background: var(--accent); }
+.pdoc-parts strong { display: block; font-size: 14px; font-weight: 650; text-transform: none; }
+.pdoc-parts p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.pdoc-part-items { color: var(--muted) !important; }
+.pdoc-wants b, .pdoc-how b { margin-right: 4px; font-weight: 650; }
+.pdoc-wants b { color: var(--accent); }
+.pdoc-how b { color: var(--muted); }
+
+.pdoc-build { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; margin: 0; padding: 0; list-style: none; }
+.pdoc-build li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+.pdoc-build i { width: 15px; height: 15px; margin-top: 3px; border: 1.5px solid #9aa6ba; border-radius: 5px; }
+.pdoc-ask { border-radius: 22px 22px 22px 6px; background: #f3f6fd; border-color: #dbe4f7; }
+.pdoc-ask ol { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.pdoc-foot { margin-top: 34px; padding-top: 16px; font-size: 12px; color: var(--muted); text-align: center; border-top: 1px solid #e4e9f1; }
+
+@media (max-width: 760px) {
+  .pdoc { padding: 0 20px 28px; border-radius: 22px; }
+  .pdoc-cover { margin: 0 -20px 22px; padding: 28px 20px 52px; border-radius: 22px 22px 0 0; }
+  .pdoc-glance, .pdoc-parts, .pdoc-build { grid-template-columns: 1fr 1fr; }
+  .pdoc-bar > span { display: none; }
+}
+@media (max-width: 520px) { .pdoc-glance, .pdoc-parts, .pdoc-build { grid-template-columns: 1fr; } }
+
+/* Printing or saving the document as a PDF: only the document, on plain white A4. */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body:has(.pdoc-layer) > :not(.pdoc-layer) { display: none !important; }
+  .pdoc-layer { position: static; overflow: visible; padding: 0; background: none; animation: none; }
+  .pdoc-bar { display: none; }
+  .pdoc { width: auto; padding: 0; border-radius: 0; box-shadow: none; }
+  .pdoc-cover { margin: 0 0 22px; padding: 26px 28px 52px; border-radius: 22px 22px 0 0; }
+  .pdoc, .pdoc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pdoc-card, .pdoc-group, .pdoc-answer, .pdoc-parts li, .pdoc-shot, .pdoc-build li { break-inside: avoid; }
+  .pdoc-sheet { break-before: page; margin-top: 40px; }
+  .pdoc-h2.is-pages { break-before: page; }
+  .pdoc-lead + .pdoc-sheet { break-before: auto; }
+  .pdoc-h2 { break-after: avoid; }
+  .pdoc-shot { margin-bottom: 14px; }
+  .pdoc-shot .mk-window { zoom: 0.8; box-shadow: none; }
+  .pdoc-shot { --shot: 0.8 !important; }
+  .pdoc-sheet-body { padding: 16px 18px 18px; }
+}
