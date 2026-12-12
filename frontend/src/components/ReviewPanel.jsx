@@ -15,11 +15,19 @@ const GROW_MS = 460
 const SHRINK_MS = 340
 const EASE = 'cubic-bezier(0.3, 0.8, 0.3, 1)'
 
-function highlight(text, words) {
-  if (!words.length) return text
-  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+// The client's own words, marked like the key on the start screen: a solid line under what they
+// said plainly, a wavy line under what could mean many things.
+function markQuote(text, result) {
+  const tones = new Map()
+  for (const item of result.items) {
+    const quote = item.quote?.trim().toLowerCase()
+    if (quote && quote.length > 2 && (item.status === 'unclear' || !tones.has(quote))) tones.set(quote, item.status === 'unclear' ? 'unclear' : 'confirmed')
+  }
+  for (const vague of result.vague_words) tones.set(vague.word.toLowerCase(), 'unclear')
+  if (!tones.size) return text
+  const escaped = [...tones.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   const parts = text.split(new RegExp(`(?<!\\w)(${escaped.join('|')})(?!\\w)`, 'gi'))
-  return parts.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
+  return parts.map((part, i) => (i % 2 ? <mark key={i} className={`quote-${tones.get(part.toLowerCase())}`}>{part}</mark> : part))
 }
 
 function reducedMotion() {
@@ -132,11 +140,19 @@ function ReviewIntro() {
           </li>
         ))}
       </ol>
-      <div className="intro-legend" aria-label="What the review sorts">
-        <span className="tone-confirmed">Confirmed</span>
-        <span className="tone-unclear">Unclear</span>
-        <span className="tone-missing">Missing</span>
-      </div>
+      <figure className="intro-note" aria-label="An example of how the review marks a message">
+        <blockquote>
+          “Hi! We need a site with our <mark className="pen-clear">menu</mark> and online <mark className="pen-clear">orders</mark>.
+          Make it <mark className="pen-vague">modern</mark> please.”
+        </blockquote>
+        <figcaption>
+          <dl className="note-key">
+            <dt className="is-clear">Clear</dt><dd>menu, orders</dd>
+            <dt className="is-unclear">Unclear</dt><dd>modern</dd>
+            <dt className="is-missing">Missing</dt><dd>deadline, budget</dd>
+          </dl>
+        </figcaption>
+      </figure>
     </aside>
   )
 }
@@ -398,7 +414,7 @@ export default function ReviewPanel({ review, loading }) {
 
         <div className="review-quote">
           <small>Client’s message</small>
-          <p>“{highlight(message, result.vague_words.map((vague) => vague.word))}”</p>
+          <p>“{markQuote(message, result)}”</p>
         </div>
 
         {result.examples?.length > 0 && <ExampleSites examples={result.examples} />}
