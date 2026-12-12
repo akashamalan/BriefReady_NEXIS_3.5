@@ -102,6 +102,19 @@ Clients often say "make it modern" and paste a website they like. BriefReady ope
 - **Cannot read it:** If a page cannot be read (blocked, missing, or drawn only by scripts), the review says why, and the client is asked for a screenshot instead of anything being guessed.
 - **Busy AI:** If the AI is busy, plain questions are built straight from what was read.
 - **Safe:** Only public web addresses are opened, every redirect is checked, and at most 600 KB of a page is read.
+- **Shapes the looks:** The colours, background and fonts read from the site go to the AI that designs the looks (below), so the first look the client sees is drawn like the site they linked.
+
+### Looks designed for each client
+
+Style words like "modern" mean different things to different people. Instead of a fixed set of looks, the AI designs four for each client and the client picks one by tapping a picture.
+- **Designed, not picked from a list:** Each look has its own page and text colours, button colour, font (plain, serif, bold, rounded or typewriter), corners and header style (big photo, text beside a photo, centred, or large words). The four are made clearly different from each other.
+- **From what the client said:** The looks follow the trade, the reviews, the client's own words and any site they linked. If the client says "don't make it too dark", all four are light. If they linked a site, the first look is "Like" that site, in its real colours.
+- **Readable:** Code checks every look. Text that would be hard to read on its background is switched to black or white, and a button colour too close to the background takes the text colour.
+- **Always asked:** If the client describes a style ("modern and clean") without choosing one, a question is added: "You said "modern" and "clean". Which of these looks is closest to what you mean?" The looks and style questions are never cut by the 20-question limit.
+- **Pinned down like a designer would:** One or two quick taps follow: a this-or-that question ("Should it feel more friendly or more formal?") and what to avoid ("Is there any colour or style you do not want?").
+- **Mockup in their look:** The mockup is drawn in the look the client picked. A switch turns it back to the grey layout.
+
+The question instructions follow common discovery practice for web designers: find out what visitors should do first, who they are, what makes the business different, what the client likes and dislikes, and turn vague style words into concrete choices. The mockup instructions put the main action in the header, proof such as photos and reviews near the top for local businesses, and contact or booking on every page.
 
 ## Business-aware questions
 
@@ -235,7 +248,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-199 automated tests. They use stand-ins for the AI services, so they spend no quota.
+204 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend
@@ -280,6 +293,7 @@ npm run build
 - Free AI tiers can be slow, busy or out of quota.
 - There are no accounts. Clearing browser data loses the inbox unless you saved its private link.
 - Saved reviews are edited in the app; the private link page can read and delete them, not edit them.
+- Removing a client's answers hides them in this browser. The server copy stays until it expires after 30 days.
 
 ## Team and contributions
 
