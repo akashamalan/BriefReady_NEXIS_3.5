@@ -248,13 +248,31 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-204 automated tests. They use stand-ins for the AI services, so they spend no quota.
+207 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend
 npm run lint
 npm run build
 ```
+
+**Reliability testing (12 Dec 2026).** We tried to break the app on purpose. What we tried and what happens now:
+
+| What we tried | What happens |
+|---|---|
+| Review with an empty message, only spaces, or a message over 3000 characters | A plain message says what to fix. No AI call is made. |
+| Text that is not JSON, a number instead of text, missing or oversized fields (review, mockup, link, answers, ratings and image routes) | A message written for that route, never a stack trace |
+| Only emoji, a `<script>` tag, "ignore your instructions" in the message | A normal review. The tag is shown as text, and the AI does not follow the message. |
+| A link to a private address (`127.0.0.1`) or to a PDF | Not opened. The client is asked for a screenshot instead. |
+| Pressing Review, Create link, Send or Generate mockup 3 to 4 times fast | **Fixed:** sent once. Before, Create link made 3 links and 3 inbox items. |
+| Refreshing after a review, with questions and brief lines removed | **Fixed:** the message, the review and the edits come back (this tab only). Before, everything was lost. |
+| Refreshing the client page half way through | Answers already given are kept |
+| Broken, cut-off, fake and very long client links | "This link does not open", with what to do next |
+| No internet, a server error, or "too many requests" | A plain message. **Fixed:** "error 500" and "check the backend" were replaced with plain words. |
+| A server that never answers | **Fixed:** gives up after 20 seconds (90 for a review or mockup) and says to try again. Before, the button could spin forever. |
+| Every AI service down (fake keys) | **Fixed:** a basic review from the checklist, vague words and trade profiles, with a note saying so. Before, it stopped with "The AI is busy". The mockup already fell back to a basic layout. |
+| Damaged data saved in the browser | **Fixed:** a "Something went wrong" screen with Start again, instead of a blank page. Saved reviews and the inbox are kept. |
+| Removing a client's answers from the inbox | Fixed earlier the same day: they no longer come back on the next check |
 
 **User testing:** testers and friends tried the app. Their feedback and the changes made:
 
@@ -285,12 +303,12 @@ npm run build
 - A question the AI writes from scratch only keeps its rating if it has the same words next time. Questions based on a profile keep it.
 - The 48 trade profiles cover common small businesses. Other trades get the "what does your business do" question and web-searched ideas.
 - The request limit is per network address, so people sharing one Wi-Fi share it.
-- Edits to a brief are lost when the page reloads or a new review is run.
+- Edits to a review survive a refresh, but not closing the tab or running a new review.
 - Client answers cannot be locked or versioned.
 - The client page shows all questions on one page, not one at a time.
 - Google Maps facts do not yet turn open questions into yes or no ones.
 - Changing questions does not update a link already sent; a new link is needed.
-- Free AI tiers can be slow, busy or out of quota.
+- Free AI tiers can be slow, busy or out of quota. Then the review is a basic one from the checklist and trade profiles.
 - There are no accounts. Clearing browser data loses the inbox unless you saved its private link.
 - Saved reviews are edited in the app; the private link page can read and delete them, not edit them.
 - Removing a client's answers hides them in this browser. The server copy stays until it expires after 30 days.
