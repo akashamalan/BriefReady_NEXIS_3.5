@@ -3,6 +3,7 @@ from app.schemas import ReviewResponse
 from app.services import brief, checklist, vague_words
 from app.services.ai import analyse, write_questions
 from app.services.context import describe_context
+from app.services.examples import example_questions
 from app.services.quote_check import check_quotes
 from app.services.research import research_trade
 from app.services import ratings
@@ -183,6 +184,12 @@ def run_review(raw_text, business_type=None, client_type=None, presence=None, bu
     if not profile:
         # No profile fits: ask the client what the business does.
         result["questions"] = [dict(ASK_QUESTION)] + result["questions"][: MAX_QUESTIONS - 1]
+    # Websites the client pointed at: their questions come first, as the client named them.
+    examples, asked = example_questions(text, business.website if business else "")
+    if asked:
+        asked = asked[:8]
+        result["questions"] = asked + result["questions"][: MAX_QUESTIONS - len(asked)]
+    result["examples"] = examples
     result["trade"] = name or trade
     result["profile"] = profile["id"] if profile else ""
     return ReviewResponse.model_validate(result)

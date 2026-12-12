@@ -25,7 +25,7 @@ def test_review_returns_the_full_shape(client, monkeypatch):
     body = client.post("/review", json={"text": "hello 👋🏽 🚀"}).json()
     assert set(body) == {
         "business_type", "items", "dropped_count", "missing", "vague_words",
-        "readiness", "brief", "deliverables", "questions", "about", "insight", "business_name", "trade", "profile",
+        "readiness", "brief", "deliverables", "questions", "about", "insight", "business_name", "trade", "profile", "examples",
     }
     assert body["readiness"] == "0 of 10 decisions confirmed"
 

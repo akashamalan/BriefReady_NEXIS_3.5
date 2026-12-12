@@ -98,6 +98,9 @@ class Question(BaseModel):
     why: str = ""
     # Used to rate the question and to rank it next time. Empty for questions the freelancer adds.
     key: str = ""
+    # "example" when the question comes from a website the client pointed at, named in example.
+    source: str = ""
+    example: str = ""
 
     _check_gap = field_validator("gap")(known_decision)
 
@@ -109,6 +112,20 @@ class Insight(BaseModel):
     complaints: list[str] = Field(default_factory=list)
     website: str = ""
     idea: str = ""
+
+
+class ExampleTrait(BaseModel):
+    kind: str
+    text: str
+
+
+class ExampleSite(BaseModel):
+    """A website the client linked as an example: what was read from it, or why it could not be."""
+    url: str
+    domain: str
+    read: bool
+    reason: str = ""
+    traits: list[ExampleTrait] = Field(default_factory=list)
 
 
 class ReviewResponse(BaseModel):
@@ -127,6 +144,7 @@ class ReviewResponse(BaseModel):
     # The trade the AI found, and the profile it was matched to ("" when none fitted and the client is asked).
     trade: str = ""
     profile: str = ""
+    examples: list[ExampleSite] = Field(default_factory=list)
 
     _check_business_type = field_validator("business_type")(known_business_type)
 
@@ -148,6 +166,8 @@ class AnswerItem(BaseModel):
     looks: list[Short] = Field(default_factory=list, max_length=10)
     sketches: list[Annotated[list[Short], Field(max_length=6)]] = Field(default_factory=list, max_length=10)
     suggested: int = -1
+    source: str = Field("", max_length=20)  # "example" when asked about a site the client linked
+    example: str = Field("", max_length=120)
 
 
 class AnswersRequest(BaseModel):
