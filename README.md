@@ -91,6 +91,18 @@ When a client's answers arrive, the designer opens them from the Saved panel or 
 
 Nothing is stored on the server. Route: `POST /mockup`.
 
+### Style from the client's examples
+
+Clients often say "make it modern" and paste a website they like. BriefReady opens that link and turns it into questions the client can answer with a tap.
+- **Reads the page:** It finds the links in the message (up to two) and reads each page: the pages in its menu, its section headings, buttons, forms (booking, search, newsletter), maps and videos, contact links, colours, light or dark background and fonts. Colours and fonts are also read from the site's stylesheets.
+- **Tries again:** If a site is slow or has an error, it tries again, then tries the same address with or without "www". It stops at once if the site refuses visits or the page does not exist.
+- **Own site or one they like:** The first question asks whether the link is the client's own website or one they like.
+- **Yes or no questions:** The AI turns what it read into up to four questions, such as "That site has shop and coffee beans pages. Do you want both?" Vague words get pinned down: "Is this what you mean by modern and clean: many photos and deep teal colours?"
+- **Marked and confirmed:** Each question is marked "From the example you gave" on the client's page. The review shows what was read under "Style from the client's example", and says it is not in the brief yet. When the answers come back, the freelancer sees which traits got a Yes, a No or no answer, and can copy only the confirmed ones into the brief.
+- **Cannot read it:** If a page cannot be read (blocked, missing, or drawn only by scripts), the review says why, and the client is asked for a screenshot instead of anything being guessed.
+- **Busy AI:** If the AI is busy, plain questions are built straight from what was read.
+- **Safe:** Only public web addresses are opened, every redirect is checked, and at most 600 KB of a page is read.
+
 ## Business-aware questions
 
 Round 3 improvement: the questions should fit the client's trade, not just any business.
@@ -223,7 +235,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-184 automated tests. They use stand-ins for the AI services, so they spend no quota.
+199 automated tests. They use stand-ins for the AI services, so they spend no quota.
 
 ```powershell
 cd frontend
