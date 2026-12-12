@@ -198,23 +198,34 @@ More detail on the backend: [backend/HOW_IT_WORKS.md](backend/HOW_IT_WORKS.md).
 
 ## Run it on your computer
 
-You need Python 3.14, Node.js 24, at least one AI key and a Google Maps key. These are the versions
-we used.
+You need **Python 3.11 or newer** and **Node.js 20.19 or newer**. We checked these steps on a fresh
+clone on 12 Dec 2026 with Python 3.11, 3.13 and 3.14 and Node.js 24.
 
-**Backend** (Windows PowerShell):
+**Keys are optional.** Without any, the app still runs and gives a basic review from its checklist
+and trade profiles. For the full AI review, add one free Groq key (https://console.groq.com/keys).
+Without a Google Maps key, only the business search is missing.
+
+**1. Backend** (Windows PowerShell):
 
 ```powershell
-cd backend
+git clone https://github.com/akashamalan/BriefReady_NEXIS_3.5.git
+cd BriefReady_NEXIS_3.5\backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 copy .env.example .env
 .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000 --reload
 ```
 
-Put your keys in `backend/.env` before starting. One line, commas, no spaces:
-`AI_KEYS=gsk_...,AQ....,sk-or-...`. One Groq key is enough to run.
+On Mac or Linux, use `python3 -m venv .venv`, `.venv/bin/python` in place of
+`.\.venv\Scripts\python.exe`, and `cp` in place of `copy`.
 
-**Frontend** (a second terminal):
+Put your keys in `backend/.env` on one line, with commas and no spaces:
+`AI_KEYS=gsk_...,AQ....,sk-or-...`. Restart the backend after changing it.
+Leave `MONGODB_URI` empty: saved reviews and client answers then go to `backend/storage/inbox.db`.
+
+Check it: http://localhost:8000/health should show `{"status":"ok"}`.
+
+**2. Website** (a second terminal, from the project folder):
 
 ```powershell
 cd frontend
@@ -223,8 +234,13 @@ copy .env.example .env
 npm run dev
 ```
 
-Put your Google Maps key in `frontend/.env` as `VITE_GOOGLE_MAPS_KEY=...`, then open
-http://localhost:5173. The app works without Maps; only the business search needs it.
+Open http://localhost:5173. The website passes `/api` to the backend on port 8000, so start the
+backend first. For business search, put your Google Maps key in `frontend/.env` as
+`VITE_GOOGLE_MAPS_KEY=...` and restart `npm run dev`.
+
+**3. Try it:** press **Try an example**, then **Review**. Press **Create link**, open the link in
+another tab, answer and press Send. The answers show up in **Inbox**, where **Generate mockup**
+draws the site.
 
 ## Deploy
 
