@@ -1369,7 +1369,7 @@ a.send-primary { text-decoration: none; }
 
 /* Mockup: a grey wireframe with blue notes in the site's own colour, so what the client asked for stands out. */
 .mockup { display: grid; gap: 16px; --want: var(--accent); --idea: #7b879a; --step: 420ms; }
-.mk-basic { margin: 0; padding: 10px 14px; font-size: 13px; color: #8a5a00; background: #fff7e0; border-radius: 12px; }
+.mk-basic, .review-basic { margin: 0; padding: 10px 14px; font-size: 13px; color: #8a5a00; background: #fff7e0; border-radius: 12px; }
 .mk-empty { display: grid; justify-items: center; gap: 12px; padding: 40px 10px; text-align: center; color: var(--ink-soft); }
 
 /* The board leaves room on both sides for the notes and their arrows. */
@@ -1627,3 +1627,9 @@ a.send-primary { text-decoration: none; }
 /* Long look names, such as a website address, wrap instead of stretching the card. */
 .answer-picture { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .answer-picture-label > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* Shown only if part of the page breaks. */
+.crash-screen { max-width: 420px; margin: 18vh auto 0; padding: 28px; background: #fff; border-radius: 14px; text-align: center; color: var(--ink); }
+.crash-screen h1 { margin: 0 0 8px; font-size: 20px; }
+.crash-screen p { margin: 0 0 18px; color: var(--muted); }
+.crash-screen button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }

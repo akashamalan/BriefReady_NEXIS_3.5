@@ -13,6 +13,7 @@ import { requestReview } from '@/lib/api'
 import { backendType, clientTypeFromMaps } from '@/lib/businessTypes'
 import { fetchBusinessDetails } from '@/lib/googleMaps'
 import { holdPageScroll, startPageScroll } from '@/lib/smoothScroll'
+import { keepDraft, readDraft } from '@/lib/draft'
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -24,15 +25,27 @@ const LEAD_WORDS = ['agreed', 'unclear', 'missing']
 
 const EMPTY_FORM = { text: '', clientType: '', presence: '', business: null, auto: {} }
 
+// Only a review with every part the panel reads is brought back; anything else starts fresh.
+function usableReview(review) {
+  const result = review?.result
+  const ok = typeof review?.message === 'string' && typeof review?.id === 'string' &&
+    ['items', 'questions', 'missing', 'deliverables'].every((key) => Array.isArray(result?.[key])) &&
+    Array.isArray(result?.brief?.confirmed) && Array.isArray(result?.brief?.to_be_confirmed)
+  return ok ? review : null
+}
+
 export default function App() {
-  const [form, setForm] = useState(EMPTY_FORM)
-  const [review, setReview] = useState(null)
+  // Brought back after a refresh from this tab's storage.
+  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, ...readDraft('form') }))
+  const [review, setReview] = useState(() => usableReview(readDraft('review')))
   const [loading, setLoading] = useState(false)
   const [mapsOpen, setMapsOpen] = useState(false)
   const [mapsOrigin, setMapsOrigin] = useState(null)
   const toast = useToast()
 
   useEffect(() => startPageScroll(), [])
+  useEffect(() => keepDraft('form', form), [form])
+  useEffect(() => keepDraft('review', review), [review])
   useEffect(() => holdPageScroll(mapsOpen), [mapsOpen])
 
   async function handleSubmit(attachments = [], fileCount = 0) {

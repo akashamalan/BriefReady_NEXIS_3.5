@@ -7,6 +7,7 @@ import { createAnswerLink } from '@/lib/answerLink'
 import { businessKind } from '@/lib/sketches'
 import { addInboxItem, dropId, inboxId } from '@/lib/inbox'
 import { saveReview } from '@/lib/api'
+import { keepDraft, readDraft } from '@/lib/draft'
 import { myVote, vote as rate } from '@/lib/ratings'
 import { noteSaved } from '@/lib/savedNotice'
 import { holdPageScroll, startBoxScroll } from '@/lib/smoothScroll'
@@ -220,14 +221,21 @@ function ExampleSites({ examples }) {
 }
 
 export default function ReviewPanel({ review, loading }) {
+  // Edits made to this review before a refresh, so they come back and are not saved over.
+  const [kept] = useState(() => {
+    const draft = review && readDraft('edits')
+    return draft?.id === review?.id ? draft : null
+  })
   const [minimised, setMinimised] = useState(false)
   const [full, setFull] = useState(null)
   const [showQuestions, setShowQuestions] = useState(false)
-  const [link, setLink] = useState('')
+  const [link, setLink] = useState(kept?.link ?? '')
+  // Set on the first click, so a double click makes one link and one inbox item.
+  const makingLink = useRef(false)
   const [linkCopied, setLinkCopied] = useState(false)
-  const [brief, setBrief] = useState(() => startBrief((review ?? EXAMPLE_REVIEW).result))
-  const [edited, setEdited] = useState(() => (review ?? EXAMPLE_REVIEW).result.questions.map((question, i) => ({ ...question, id: i })))
-  const [linkOutdated, setLinkOutdated] = useState(false)
+  const [brief, setBrief] = useState(() => kept?.brief ?? startBrief((review ?? EXAMPLE_REVIEW).result))
+  const [edited, setEdited] = useState(() => kept?.edited ?? (review ?? EXAMPLE_REVIEW).result.questions.map((question, i) => ({ ...question, id: i })))
+  const [linkOutdated, setLinkOutdated] = useState(kept?.linkOutdated ?? false)
   const briefRef = useRef(null)
   const scrollToBrief = useRef(false)
   const cardRef = useRef(null)
@@ -244,6 +252,10 @@ export default function ReviewPanel({ review, loading }) {
   const unclear = result.items.filter((item) => item.status === 'unclear')
   const questions = edited.filter((question) => question.text.trim())
   const business = review?.business || result.business_name
+
+  useEffect(() => {
+    if (review) keepDraft('edits', { id: review.id, brief, edited, link, linkOutdated })
+  }, [review, brief, edited, link, linkOutdated])
 
   // A real review is saved to the private inbox, and saved again shortly after an edit.
   useEffect(() => {
@@ -368,6 +380,8 @@ export default function ReviewPanel({ review, loading }) {
       toast({ tone: 'error', title: 'No questions to send', description: 'Add a question first.' })
       return
     }
+    if (makingLink.current) return
+    makingLink.current = true
     try {
       const made = link || (await createAnswerLink({ business, kind: businessKind(result.business_type), questions, inbox: await dropId() }))
       if (!link) addInboxItem({ id: `link-${made.slice(-24)}`, kind: 'link', business, count: questions.length, link: made })
@@ -379,6 +393,8 @@ export default function ReviewPanel({ review, loading }) {
       })
     } catch {
       toast({ tone: 'error', title: 'Could not make the link', description: 'Check your connection and try again.' })
+    } finally {
+      makingLink.current = false
     }
   }
 
@@ -403,6 +419,12 @@ export default function ReviewPanel({ review, loading }) {
     const questionsOpen = inFull && showQuestions
     return (
       <div className="review-body">
+        {result.basic && (
+          <p className="review-basic" role="status">
+            The AI was busy, so this is a basic review. Nothing is marked as confirmed yet, and the questions are our standard
+            ones for this kind of business. Press Review again in a minute for a full one.
+          </p>
+        )}
         {result.insight ? (
           <BusinessInsight insight={result.insight} full={inFull} />
         ) : result.about ? (
