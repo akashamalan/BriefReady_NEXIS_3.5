@@ -340,6 +340,43 @@
   <p class="small muted">Code: <code>services/mockup.py</code>, <code>routes/review.py</code> (<code>/mockup</code>), <code>services/prompts.py</code> (<code>MOCKUP_RULES</code>); <code>components/Mockup.jsx</code>, <code>lib/mockup.js</code>, <code>lib/designs.js</code>.</p>
 </section>
 
+<!-- Extra: project document -->
+<section class="page-break">
+  <div class="imp-head"><span class="imp-num">Extra improvement</span></div>
+  <h2>Project document from the mockup</h2>
+  <div class="summary">
+    <p><b>Before:</b> the mockup could only be copied as plain text, which lost the pictures and was hard to share with a client or teammate.</p>
+    <p><b>Now:</b> one button opens a project document for the client's business. It explains every answer and every page, and it can be printed, saved as a PDF or copied as text. It uses only the client's answers and the mockup plan, with no new AI call, so it opens straight away.</p>
+  </div>
+
+  <div class="step"><div class="n">1</div><div>
+    <h4>Open it from the mockup</h4>
+    <p>Under the mockup, <b>Project document</b> sits beside <b>Copy the plan as text</b>.</p>
+    <img class="shot" style="max-width:110mm" src="img/4-1-buttons.png" alt="Project document and copy buttons">
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h4>The business name, and the project at a glance</h4>
+    <p>The cover shows the business name and dates. Four cards give the main action, the pages, the look the client chose (with its colours and font) and how many answers are placed. Then every answer follows, grouped by topic, with where it shows in the mockup.</p>
+    <img class="shot" style="max-width:140mm" src="img/4-2-cover.png" alt="Document cover and summary cards">
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <div class="side-step"><div>
+    <h4>A picture of every page, explained</h4>
+    <p>Each website page sits on its own sheet with a picture of the page in the client's look. Numbers on the picture match notes under it: what the part is, what the client wants, and how to build it. On a phone the picture keeps the desktop layout and is just shrunk to fit.</p>
+    </div><img class="shot" style="max-width:45mm" src="img/4-4-phone.png" alt="Document on a phone"></div>
+    <img class="shot" style="max-width:140mm;margin-top:3mm" src="img/4-3-page.png" alt="Page sheet with numbered picture">
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h4>Print or save as a PDF</h4>
+    <p>Printing gives clean A4 pages, each website page on its own sheet, followed by the build list and the questions still to ask.</p>
+    <img class="shot" style="max-width:150mm" src="img/4-5-pdf.png" alt="Saved PDF pages">
+  </div></div>
+  <p class="small muted">Code: <code>components/ProjectDoc.jsx</code>, <code>lib/projectDoc.js</code>, <code>components/Mockup.jsx</code>, <code>index.css</code> (print styles).</p>
+</section>
+
 <!-- 4 Architecture -->
 <section class="page-break">
   <h2>4. Architecture and implementation</h2>
