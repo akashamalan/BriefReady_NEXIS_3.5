@@ -26,9 +26,20 @@ function markQuote(text, result) {
   }
   for (const vague of result.vague_words) tones.set(vague.word.toLowerCase(), 'unclear')
   if (!tones.size) return text
-  const escaped = [...tones.keys()].sort((a, b) => b.length - a.length).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const parts = text.split(new RegExp(`(?<!\\w)(${escaped.join('|')})(?!\\w)`, 'gi'))
-  return parts.map((part, i) => (i % 2 ? <mark key={i} className={`quote-${tones.get(part.toLowerCase())}`}>{part}</mark> : part))
+  const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const pattern = (words) => new RegExp(`(?<!\\w)(${[...words].sort((a, b) => b.length - a.length).map(escape).join('|')})(?!\\w)`, 'gi')
+  const vague = result.vague_words.map((item) => item.word.toLowerCase())
+  // A vague word inside a clear quote keeps its circle, for example "modern" in "modern website".
+  const circleVague = (part) => {
+    if (!vague.length) return part
+    return part.split(pattern(vague)).map((piece, i) => (i % 2 ? <mark key={i} className="quote-unclear">{piece}</mark> : piece))
+  }
+  const parts = text.split(pattern(tones.keys()))
+  return parts.map((part, i) => {
+    if (i % 2 === 0) return part
+    const tone = tones.get(part.toLowerCase())
+    return <mark key={i} className={`quote-${tone}`}>{tone === 'confirmed' ? circleVague(part) : part}</mark>
+  })
 }
 
 function reducedMotion() {

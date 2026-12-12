@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady final report</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../../frontend/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm;
+    @top-left { content: 'BriefReady · Team NEXIS 3.5 · Final report'; font: 500 8pt 'Inter', 'Segoe UI', sans-serif; color: #8a93a6; }
+    @bottom-right { content: counter(page); font: 600 8pt 'Inter', 'Segoe UI', sans-serif; color: #8a93a6; }
+  }
+  @page :first { @top-left { content: none; } @bottom-right { content: none; } }
+  :root { --ink: #172036; --muted: #5b6478; --line: #e3e7ef; --soft: #f5f7fb; --blue: #2d4ec9; --green: #2f7d57; --amber: #8a6528; --red: #9c5a52; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10pt/1.55 'Inter', 'Segoe UI', sans-serif; color: var(--ink); }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; margin: 0 0 4mm; padding-top: 1mm; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 6mm 0 2.5mm; break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 8.6pt 'Cascadia Mono', Consolas, monospace; background: var(--soft); padding: 0.2mm 1.2mm; border-radius: 3px; }
+  a { color: var(--blue); text-decoration: none; }
+  .page-break { break-before: page; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.8pt; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 9pt; break-inside: auto; }
+  th { text-align: left; font-weight: 650; background: var(--soft); }
+  th, td { padding: 1.8mm 2.4mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.tick { color: var(--green); font-weight: 650; white-space: nowrap; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; }
+  .cover .event { font-size: 9.5pt; letter-spacing: 0.02em; color: var(--muted); }
+  .cover h1 { font-size: 40pt; letter-spacing: -0.02em; margin: 26mm 0 3mm; }
+  .cover .tag { font-size: 14pt; color: var(--muted); max-width: 140mm; }
+  .cover .meta { margin-top: 12mm; display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 6mm; font-size: 10pt; }
+  .cover .meta dt { color: var(--muted); }
+  .cover .meta dd { margin: 0; font-weight: 550; }
+  .cover .contents { margin-top: auto; border-top: 1px solid var(--line); padding-top: 6mm; columns: 2; column-gap: 10mm; font-size: 10pt; }
+  .cover .contents li { break-inside: avoid; }
+
+  /* Improvement header */
+  .imp-head { display: flex; gap: 4mm; align-items: baseline; margin-bottom: 2mm; }
+  .imp-num { flex: none; font-size: 9pt; font-weight: 700; color: #fff; background: var(--ink); border-radius: 99px; padding: 0.8mm 3mm; }
+  .summary { background: var(--soft); border-radius: 8px; padding: 3.5mm 4.5mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .summary p:last-child { margin: 0; }
+  .facts { display: grid; grid-template-columns: 30mm 1fr; gap: 1.2mm 4mm; font-size: 9pt; margin: 0 0 4mm; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+
+  /* Workflow steps */
+  .step { display: grid; grid-template-columns: 8mm 1fr; gap: 0 3mm; margin: 0 0 4mm; break-inside: avoid; }
+  .step .n { width: 7mm; height: 7mm; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 9pt; }
+  .step h4 { margin: 0.8mm 0 1.2mm; }
+  .step p { color: #2a3348; }
+  .shot { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-top: 1.5mm; }
+  .shot.phone { max-width: 92mm; }
+  .shot.half { max-width: 118mm; }
+  .stack { display: grid; gap: 1.5mm; margin-top: 1.5mm; border: 1px solid var(--line); border-radius: 6px; padding: 2mm 3mm; }
+  .stack img { width: 100%; display: block; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+  .pair .shot { max-width: 100%; }
+  .caption { font-size: 8.4pt; color: var(--muted); margin-top: 1mm; }
+  .side-step { display: grid; grid-template-columns: 1fr 80mm; gap: 5mm; align-items: start; }
+  .side-step .shot { margin-top: 0; max-width: 100%; }
+  .stack { max-width: 150mm; }
+
+  /* Flow strip */
+  .flow { display: flex; flex-wrap: wrap; gap: 1.5mm; align-items: center; margin: 1mm 0 4mm; font-size: 8.6pt; }
+  .flow span { background: #fff; border: 1px solid #cdd5e6; border-radius: 99px; padding: 0.8mm 2.6mm; }
+  .flow b { color: var(--muted); font-weight: 400; }
+
+  /* Architecture boxes */
+  .arch { display: grid; grid-template-columns: 1fr 12mm 1.25fr 12mm 1fr; align-items: center; margin: 2mm 0 5mm; font-size: 8.8pt; }
+  .arch .box { border: 1.5px solid var(--ink); border-radius: 8px; padding: 2.5mm 3mm; background: #fff; }
+  .arch .box b { display: block; font-size: 9.6pt; margin-bottom: 0.8mm; }
+  .arch .arrow { text-align: center; color: var(--muted); font-size: 14pt; }
+  .arch .side { display: grid; gap: 2mm; }
+  .arch .side .box { border-width: 1px; }
+  .note { border-left: 3px solid var(--amber); padding: 1mm 0 1mm 3.5mm; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<section class="cover">
+  <div class="event">CodeAstra India 2026 · Round 3 final submission</div>
+  <h1>BriefReady</h1>
+  <p class="tag">Check a client's message before you build their website, then ask exactly what is missing.</p>
+  <dl class="meta">
+    <dt>Team</dt><dd>NEXIS 3.5, KG College of Arts and Science</dd>
+    <dt>Live app</dt><dd><a href="https://brief-ready-nexis-3-5.vercel.app">brief-ready-nexis-3-5.vercel.app</a></dd>
+    <dt>Source code</dt><dd><a href="https://github.com/akashamalan/BriefReady_NEXIS_3.5">github.com/akashamalan/BriefReady_NEXIS_3.5</a></dd>
+    <dt>Backend</dt><dd><a href="https://briefready-api.vercel.app/health">briefready-api.vercel.app</a></dd>
+    <dt>Written</dt><dd>12 December 2026</dd>
+  </dl>
+  <ol class="contents">
+    <li>What BriefReady is</li>
+    <li>Complete feature list</li>
+    <li>Improvements after Round 2, and the Round 3 plan and roles</li>
+    <li>Improvement 1: business-aware questions and designed looks</li>
+    <li>Improvement 2: style from the client's example link</li>
+    <li>Improvement 3: mockup from the client's answers</li>
+    <li>Architecture and implementation</li>
+    <li>Testing</li>
+    <li>Roadmap</li>
+    <li>Timing, disclosure and team</li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<section class="page-break">
+  <h2>1. What BriefReady is</h2>
+  <p>A client writes: <i>"Build a modern website quickly."</i> It does not say how many pages, what the site must do, what "modern" means, when it is due or who writes the text. A freelancer who guesses finds out later that the client expected something else.</p>
+  <p>BriefReady reads the client's message and sorts every point into <b>Confirmed</b>, <b>Unclear</b> or <b>Missing</b>, with the client's own words quoted. It then writes the questions to ask, sends them to the client as a one-line link, and turns the answers into a brief and a clickable mockup of the website.</p>
+  <div class="flow"><span>Paste the message</span><b>→</b><span>Review</span><b>→</b><span>Send questions as a link</span><b>→</b><span>Client taps answers on a phone</span><b>→</b><span>Answers reach the inbox</span><b>→</b><span>Mockup and build checklist</span></div>
+  <p><b>Who it is for.</b> Freelancers and small web teams who get short, unclear requests, and their clients, often small business owners, who answer by tapping choices on a phone without installing anything or making an account.</p>
+
+  <h2 style="margin-top:8mm">2. Complete feature list</h2>
+  <table>
+    <tr><th style="width:24%">Area</th><th>What it does</th></tr>
+    <tr><td><b>Message review</b></td><td>Points sorted into Confirmed, Unclear and Missing. Every point carries a quote; code throws away any point whose quote is not really in the message and shows how many were dropped. Missing comes from a fixed list of 10 website decisions, not from the AI.</td></tr>
+    <tr><td><b>Vague words</b></td><td>Words such as modern, quickly, premium, luxury, classy, elegant and minimal are circled in the message, each with a question to ask.</td></tr>
+    <tr><td><b>Editable brief</b></td><td>Confirmed facts, points to confirm and a deliverables checklist. Every line can be edited, removed, copied or downloaded.</td></tr>
+    <tr><td><b>Questions</b></td><td>Tagged Blocker, Important or Can wait, each with the reason it is asked. Questions can be edited, removed and rated Useful or Not useful; useful ones come first next time.</td></tr>
+    <tr><td><b>Business-aware questions</b> <span class="muted">(improvement 1)</span></td><td>48 trade profiles, a web search on the trade name only, the business's website and Google Maps details shape the questions.</td></tr>
+    <tr><td><b>Designed looks</b> <span class="muted">(improvement 1)</span></td><td>The AI designs four looks for each client (colours, font, corners, header) and asks this-or-that style questions. Code keeps every look readable.</td></tr>
+    <tr><td><b>Style from examples</b> <span class="muted">(improvement 2)</span></td><td>Links the client pastes are read and turned into yes/no questions. Nothing goes into the brief until the client says yes.</td></tr>
+    <tr><td><b>Mockup</b> <span class="muted">(improvement 3)</span></td><td>A clickable picture of the website in the look the client picked, a build checklist, and new questions for whatever is still missing.</td></tr>
+    <tr><td><b>Images, PDFs and Maps</b></td><td>Chat screenshots and PDFs are read with the + button. Google Maps finds the business and its details.</td></tr>
+    <tr><td><b>Client link and answer page</b></td><td>One-line links with an 8-character code. Pick-one or pick-many choices with drawings, Skip, notes, a check before sending, and answers kept on refresh.</td></tr>
+    <tr><td><b>Inbox and Saved</b></td><td>Answers arrive as cards, with private notes and optional pop-up notifications. Reviews are saved automatically, editable, and open on another device through a private link. No account needed.</td></tr>
+    <tr><td><b>Reliability</b></td><td>A basic review when every AI is down, time limits on every call, one request per click, work kept through a refresh, and a recovery screen instead of a blank page.</td></tr>
+    <tr><td><b>Limits and privacy</b></td><td>Several AI keys and services tried in turn, request limits per network address, stored data deleted after 30 days, uploads never stored, links opened only if they are public web addresses.</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section style="margin-top:8mm">
+  <h2>3. Improvements completed after Round 2</h2>
+  <p>These are the three improvements we named at Round 2. All three are built, tested and live.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:30%">Improvement</th><th>What changed</th><th style="width:12%">Status</th></tr>
+    <tr><td>1</td><td><b>Business-aware questions and designed looks</b></td><td>The AI understands the business from the message, its website, Google Maps and a web search on the trade, and writes questions for that exact business. It also designs four looks for the client to choose from.</td><td class="tick">Live</td></tr>
+    <tr><td>2</td><td><b>Style from the client's example link</b></td><td>When a client says "like this website", the site is read and what was found becomes yes/no questions for the client.</td><td class="tick">Live</td></tr>
+    <tr><td>3</td><td><b>Mockup from the client's answers</b></td><td>The answers become a clickable mockup in the client's chosen look, with a build checklist and questions for anything missing.</td><td class="tick">Live</td></tr>
+  </table>
+
+  <h3>Round 3 plan: jobs and roles</h3>
+  <p>The Round 3 work was split into four jobs, one per team member. Each member is responsible for their job and explains it in the demo. The files are the ones changed after Round 2 for that job (tests not listed).</p>
+  <table>
+    <tr><th style="width:36%">Round 3 job</th><th style="width:16%">Team member</th><th>Files changed in Round 3</th></tr>
+    <tr><td><b>Improvement 1:</b> business-aware questions and designed looks</td><td>Akash Amalan L (leader)</td><td class="small"><code>services/pipeline.py</code>, <code>prompts.py</code>, <code>trades.py</code>, <code>ratings.py</code>, <code>data/trades.json</code>; <code>components/ReviewPanel.jsx</code>, <code>BriefForm.jsx</code>, <code>Wireframe.jsx</code>, <code>lib/designs.js</code>, <code>sketches.js</code>, <code>ratings.js</code></td></tr>
+    <tr><td><b>Improvement 2:</b> style from the client's example link, and the client answer page</td><td>Rohithkumar K</td><td class="small"><code>services/examples.py</code>; <code>components/AnswerPage.jsx</code>, <code>AnswerChoices.jsx</code>, <code>lib/answerLink.js</code></td></tr>
+    <tr><td><b>Improvement 3:</b> mockup, inbox and saved reviews</td><td>Sudharsan S</td><td class="small"><code>services/mockup.py</code>; <code>components/Mockup.jsx</code>, <code>AnswerStack.jsx</code>, <code>Saved.jsx</code>, <code>lib/mockup.js</code>, <code>inbox.js</code>, <code>savedNotice.js</code>, <code>index.css</code></td></tr>
+    <tr><td><b>Backend API, reliability and quality:</b> the review and mockup API, keeping BriefReady working when AI services fail, request limits, error messages, crash recovery, and the 207 automated tests and break-it testing (section 5)</td><td>Jarvis Steven J</td><td class="small"><code>main.py</code>, <code>routes/review.py</code>, <code>schemas.py</code>, <code>services/ai.py</code>, <code>limits.py</code>, <code>data/vague_words.json</code>, <code>scripts/measure.py</code>, <code>backend/tests</code>; <code>App.jsx</code>, <code>main.jsx</code>, <code>components/CrashScreen.jsx</code>, <code>lib/api.js</code>, <code>draft.js</code></td></tr>
+  </table>
+  <p class="small muted">As in Round 2, all commits were pushed from the team leader's computer, and an AI coding assistant (Claude Code) wrote or changed a significant part of the code (see section 7).</p>
+
+  <h3>How the walkthroughs below were made</h3>
+  <p>Each improvement is shown as a workflow, step by step, with a real screen for each step. All screens come from one run of the app, using an invented home bakery, <b>Crumb &amp; Co.</b> in Coimbatore. The run used the same code as the live app. Nothing in the screens was edited; some are cropped to the part that matters.</p>
+  <p>The client's message used in every walkthrough:</p>
+  <div class="summary"><p><i>"Hi! We are Crumb &amp; Co., a small home bakery in Coimbatore. We want a modern website with our menu and cake orders, ready quickly. I like how www.thirdwavecoffeeroasters.com looks, but not so dark."</i></p></div>
+  <p>The freelancer set client type to <i>Café or restaurant</i> and presence to <i>Social media only</i>. The example site is a real public coffee website, used only to show how linked sites are read.</p>
+</section>
+
+<!-- Improvement 1 -->
+<section class="page-break">
+  <div class="imp-head"><span class="imp-num">Improvement 1</span></div>
+  <h2>Business-aware questions and designed looks</h2>
+  <div class="summary">
+    <p><b>Before:</b> every client got the same general questions, whatever their business. Style was one fixed question with stock pictures.</p>
+    <p><b>Now:</b> the AI works out the trade, reads the business's website and Maps details, searches the web for that trade, and writes questions for this business. It designs four looks drawn in the client's own name, and asks this-or-that questions to pin down vague style words.</p>
+  </div>
+
+  <div class="step"><div class="n">1</div><div>
+    <div class="side-step"><div>
+    <h4>The freelancer pastes the message and adds what they know</h4>
+    <p>The message goes in as the client sent it. Client type and presence are optional; Google Maps can fill them in from the real business.</p>
+    </div><img class="shot" src="img/1-1-message.png" alt="Message and business details"></div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <div class="side-step"><div>
+    <h4>The AI understands the business, and marks what it guessed</h4>
+    <p>A short note on the business, labelled "not confirmed by the client". In the message, clear points get a green highlighter and vague words get an amber circle ("modern", "ready quickly").</p>
+    </div><img class="shot" src="img/1-2-review-top.png" alt="About this business and marked message"></div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <div class="side-step"><div>
+    <h4>Confirmed, Unclear and Missing</h4>
+    <p>Each confirmed and unclear point shows the client's exact words. Missing lists the website decisions nobody has made yet.</p>
+    </div><img class="shot" src="img/1-3-review-columns.png" alt="Confirmed, unclear and missing"></div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h4>Questions written for a bakery</h4>
+    <p>Each question says why it is asked: <i>"Asked because of your trade: bakery. From our bakery profile. Looked up online."</i> The choices the client will tap are listed under each one.</p>
+    <div class="stack"><img src="img/q8.png" alt=""><img src="img/q9.png" alt=""><img src="img/q10.png" alt=""><img src="img/q11.png" alt=""><img src="img/q12.png" alt=""></div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h4>Style questions, the way designers ask them</h4>
+    <p>Because the client said "modern", a looks question is added, plus a this-or-that question and an "anything to avoid" question. These follow common discovery-call practice: likes and dislikes, adjective pairs, reference sites.</p>
+    <div class="stack"><img src="img/q5.png" alt=""><img src="img/q6.png" alt=""><img src="img/q7.png" alt=""></div>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <div class="side-step"><div>
+    <h4>The client sees four looks designed for them</h4>
+    <p>On the client's phone, each look is drawn as a small website with the bakery's name, in its own colours, font, corners and header style. The first follows the example site; the client picked it, and the AI's reason is shown.</p>
+    </div><img class="shot" src="img/1-7-client-looks.png" alt="Designed looks on the client page"></div>
+  </div></div>
+
+  <div class="step"><div class="n">7</div><div>
+    <h4>The client answers the bakery and style questions with a tap</h4>
+    <div class="pair">
+      <div><img class="shot" src="img/1-9-client-trade.png" alt="Trade question on the phone"><div class="caption">Pick all that apply</div></div>
+      <div><img class="shot" src="img/1-8-client-style.png" alt="This-or-that style question"><div class="caption">This or that</div></div>
+    </div>
+  </div></div>
+
+  <h3>How it works</h3>
+  <ol>
+    <li>The AI reads the message and names the trade. Only the trade name is searched online; never the message or the business name.</li>
+    <li>The trade is matched to one of 48 written profiles (<code>data/trades.json</code>). If none fits, the client is asked what the business does.</li>
+    <li>The question writer gets the message, the business details, the website text, the search notes and the profile, and returns questions, choices, four designed looks and up to two style questions.</li>
+    <li>Code checks the reply. A look whose text would be hard to read is fixed, and an unknown font or header style falls back to a safe one.</li>
+    <li>Questions rated useful by freelancers come first next time.</li>
+  </ol>
+  <p class="small muted">Code: <code>services/pipeline.py</code>, <code>prompts.py</code>, <code>ai.py</code>, <code>trades.py</code>, <code>research.py</code>, <code>ratings.py</code>; <code>lib/designs.js</code>, <code>components/Wireframe.jsx</code>, <code>AnswerChoices.jsx</code>.</p>
+</section>
+
+<!-- Improvement 2 -->
+<section class="page-break">
+  <div class="imp-head"><span class="imp-num">Improvement 2</span></div>
+  <h2>Style from the client's example link</h2>
+  <div class="summary">
+    <p><b>Before:</b> "I like this website" was just text. The freelancer had to open the site and guess what the client liked about it.</p>
+    <p><b>Now:</b> BriefReady reads the site and lists its layout, pages, colours, fonts, features and sections. Each finding becomes a yes/no question, so the client says which parts they actually want. Only a "yes" goes into the brief and the mockup.</p>
+  </div>
+
+  <div class="step"><div class="n">1</div><div>
+    <h4>The client mentions a site they like</h4>
+    <p>The message from the walkthrough says: <i>"I like how www.thirdwavecoffeeroasters.com looks, but not so dark."</i> Links are found in the text and in screenshots. Only public web addresses are opened; private addresses and non-web files are refused.</p>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <div class="side-step"><div>
+    <h4>The site is read and described</h4>
+    <p>The review shows what was found, kept separate from the brief: "Not in the brief until the client says yes."</p>
+    </div><img class="shot" src="img/2-2-example-traits.png" alt="What was found on the example site"></div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h4>Each finding becomes a question for the client</h4>
+    <p>The first question asks whether it is their own site or one they like. The rest check each finding, including what "modern" means to this client.</p>
+    <div class="stack"><img src="img/q0.png" alt=""><img src="img/q1.png" alt=""><img src="img/q2.png" alt=""><img src="img/q3.png" alt=""><img src="img/q4.png" alt=""></div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h4>The client confirms on their phone</h4>
+    <p>These questions are marked "From the example you gave" and come first. The client said yes to the photo-led modern style and no to keeping the dark colours.</p>
+    <div class="pair">
+      <img class="shot" src="img/2-4-client-example-q.png" alt="Own site or one you like">
+      <img class="shot" src="img/2-5-client-example-yes.png" alt="Yes to the modern style">
+    </div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h4>The answers shape the looks and the mockup</h4>
+    <p>The example site became the first designed look, and its reason notes that the client wants it lighter (Improvement 1, step 6). The mockup follows the yes answers and leaves out the no answers, so it came out in light colours (Improvement 3).</p>
+  </div></div>
+
+  <h3>How it works</h3>
+  <ol>
+    <li>Links are taken from the message and attachments; the business's own site is marked as theirs.</li>
+    <li>Each address is checked to be public before it is fetched (no local or private networks), and the page is tried again if it fails once.</li>
+    <li>Code reads the real colours and fonts from the page; the AI describes the layout, pages and features, and turns all of it into short findings and questions.</li>
+    <li>If a site cannot be read, the client is asked for a screenshot instead of the app guessing.</li>
+    <li>Example questions are never cut by the 20-question limit.</li>
+  </ol>
+  <p class="small muted">Code: <code>services/examples.py</code>, <code>website.py</code>, <code>pipeline.py</code>, <code>prompts.py</code>; <code>components/ReviewPanel.jsx</code>, <code>AnswerPage.jsx</code>.</p>
+</section>
+
+<!-- Improvement 3 -->
+<section class="page-break">
+  <div class="imp-head"><span class="imp-num">Improvement 3</span></div>
+  <h2>Mockup from the client's answers</h2>
+  <div class="summary">
+    <p><b>Before:</b> the freelancer got a list of answers and had to picture the website themselves.</p>
+    <p><b>Now:</b> one button turns the answers into a clickable mockup of the site, in the look the client picked. Notes beside each section say which answer it came from. A build checklist and new questions for anything still missing come with it.</p>
+  </div>
+
+  <div class="step"><div class="n">1</div><div>
+    <div class="side-step"><div>
+    <h4>The client sends, and the answers arrive</h4>
+    <p>When the client presses Send, their answers reach the freelancer's inbox straight away: "Crumb &amp; Co. answered, 20 of 20". The card shows their first picks and the look they chose.</p>
+    </div><img class="shot" src="img/3-1-inbox.png" alt="Inbox with the answers"></div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h4>Generate mockup: every answer is checked</h4>
+    <p>While the AI plans the pages, a checklist shows what it is using: pages, look and feel, what visitors should do, the client's own words.</p>
+    <img class="shot" style="max-width:130mm" src="img/3-2-mockup-checking.png" alt="Building the mockup">
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h4>A clickable website in the client's look</h4>
+    <p>The hero button is the one main action ("Order Custom Cake"). The bakes the client ticked are shown near the top. Each "Client wants" note links a section to an answer. The pages in the menu can be clicked.</p>
+    <img class="shot" src="img/3-3-mockup-their-look.png" alt="Mockup in the client's look">
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h4>Switch to a grey layout</h4>
+    <p>One switch shows the same plan without colours, for when the freelancer wants to talk about structure first.</p>
+    <img class="shot" style="max-width:120mm" src="img/3-4-mockup-grey.png" alt="Grey layout">
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h4>What to build, and what to ask next</h4>
+    <p>The answers become a checklist to tick off while building. Anything the mockup could not settle becomes a short question for the client, ready to copy.</p>
+    <img class="shot" src="img/3-5-mockup-checklist.png" alt="Build checklist and questions for the client">
+  </div></div>
+
+  <h3>How it works</h3>
+  <ol>
+    <li><code>POST /mockup</code> sends the client's answers (1 to 20) and the business name.</li>
+    <li>The AI returns a plan: pages, sections, the main button and notes. Answers about the example site are followed: yes is included, no is left out.</li>
+    <li>The plan is checked into a fixed shape (pages, sections, buttons) before it is drawn, so a bad AI reply cannot break the page.</li>
+    <li>If the AI is busy, a basic layout is built from the pages the client picked, and the page says so.</li>
+    <li>The mockup is kept in the browser, so opening it again is instant.</li>
+  </ol>
+  <p class="small muted">Code: <code>services/mockup.py</code>, <code>routes/review.py</code> (<code>/mockup</code>), <code>services/prompts.py</code> (<code>MOCKUP_RULES</code>); <code>components/Mockup.jsx</code>, <code>lib/mockup.js</code>, <code>lib/designs.js</code>.</p>
+</section>
+
+<!-- 4 Architecture -->
+<section class="page-break">
+  <h2>4. Architecture and implementation</h2>
+  <div class="arch">
+    <div class="box"><b>Website</b>React 19, Vite, Tailwind. Hosted on Vercel.</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Backend</b>FastAPI on Vercel. Checks in plain Python: quotes, the missing list, vague words, the brief, request limits.</div>
+    <div class="arrow">→</div>
+    <div class="side">
+      <div class="box"><b>AI services</b>Groq first, then Gemini, then OpenRouter</div>
+      <div class="box"><b>MongoDB Atlas</b>Reviews, links, answers. Deleted after 30 days</div>
+      <div class="box"><b>Public web</b>Business site, example sites, trade search</div>
+    </div>
+  </div>
+  <p class="small muted">The website also uses Google Maps (Maps JavaScript and Places) directly for business search.</p>
+
+  <h3>One review, step by step</h3>
+  <ol>
+    <li>Clean the text and attachments; read the business's website if one is given.</li>
+    <li>The AI reads the message. Code keeps only points whose quote is really in the message.</li>
+    <li>The fixed checklist finds what is missing; the word list finds vague words; the brief is built from confirmed points only.</li>
+    <li>Example sites are read and turned into questions (improvement 2).</li>
+    <li>The question writer adds trade questions, choices, designed looks and style questions (improvement 1).</li>
+    <li>Questions are ordered by rating and fitted to 20, keeping example and style questions.</li>
+    <li>If the AI is down at step 2, the review continues from the parts that need no AI and is marked basic.</li>
+  </ol>
+
+  <h3>Main technical decisions</h3>
+  <table>
+    <tr><th style="width:42%">Decision</th><th>Why</th></tr>
+    <tr><td>Facts are checked in code after the AI replies</td><td>A language model can state things nobody said.</td></tr>
+    <tr><td>Missing comes from a fixed list of 10 decisions</td><td>The AI cannot hide a gap by leaving it out.</td></tr>
+    <tr><td>Several AI keys and services, tried in turn</td><td>Free tiers run out; one failure should not stop a review.</td></tr>
+    <tr><td>No accounts. The browser holds a secret; links carry only its SHA-256</td><td>A client can send answers but cannot read anyone's inbox.</td></tr>
+    <tr><td>Short links whose questions are stored under a random code for 30 days</td><td>A one-line link looks trustworthy; only someone with the code can open it.</td></tr>
+    <tr><td>Designed looks are checked for contrast in code</td><td>Whatever colours the AI picks, the text stays readable.</td></tr>
+    <tr><td>Linked sites are opened only if they are public addresses</td><td>A client's link cannot make the server read private networks.</td></tr>
+    <tr><td>Question lists and trade profiles are JSON files</td><td>Wording can change without touching code.</td></tr>
+  </table>
+
+  <h3>AI models and services</h3>
+  <table>
+    <tr><th style="width:26%">Service</th><th style="width:34%">Used for</th><th>Models</th></tr>
+    <tr><td>Groq (first)</td><td>Reading messages, writing questions, mockups, images</td><td><code>openai/gpt-oss-120b</code>, <code>qwen/qwen3.8-27b</code></td></tr>
+    <tr><td>Google Gemini (backup)</td><td>The same, when Groq cannot answer</td><td><code>gemini-3.5-flash-lite</code>, <code>gemini-flash-latest</code></td></tr>
+    <tr><td>OpenRouter (second backup)</td><td>The same, when both cannot answer</td><td>Free Nemotron and Gemma models</td></tr>
+    <tr><td>Google Maps Platform</td><td>Business search and details</td><td>Maps JavaScript API, Places API</td></tr>
+  </table>
+</section>
+
+<!-- 5 Testing -->
+<section class="page-break">
+  <h2>5. Testing</h2>
+  <table>
+    <tr><th style="width:34%">Check</th><th>Result</th></tr>
+    <tr><td>Automated backend tests</td><td><b>207 passed.</b> They replace the AI with stand-ins, so they cost no quota. Run with <code>python -m pytest</code> in <code>backend</code>.</td></tr>
+    <tr><td>Website lint and build</td><td>No warnings (<code>npm run lint</code>); production build succeeds.</td></tr>
+    <tr><td>Fresh clone, following the README</td><td>Cloned from GitHub into an empty folder and followed the README word for word: installs, starts, and the full journey works (review, link, answers, inbox, mockup). Tests also pass on Python 3.11, 3.13 and 3.14.</td></tr>
+    <tr><td>Live app after each push</td><td>The live backend and website checked for the new version after every deploy.</td></tr>
+  </table>
+
+  <h3>Reliability testing: we tried to break it</h3>
+  <table>
+    <tr><th style="width:42%">What we tried</th><th>What happens</th></tr>
+    <tr><td>Empty message, only spaces, over 3000 characters</td><td>A plain message says what to fix; no AI call is made.</td></tr>
+    <tr><td>Not JSON, wrong types, missing or oversized fields</td><td>A message written for that route, never a stack trace.</td></tr>
+    <tr><td>Only emoji, a <code>&lt;script&gt;</code> tag, "ignore your instructions"</td><td>A normal review; the tag shows as text and the AI does not follow the message.</td></tr>
+    <tr><td>A link to a private address or a PDF</td><td>Not opened; the client is asked for a screenshot.</td></tr>
+    <tr><td>Pressing Review, Create link, Send or Generate mockup 3 to 4 times fast</td><td><b>Fixed:</b> sent once. Before, Create link made three links.</td></tr>
+    <tr><td>Refreshing after a review with edits</td><td><b>Fixed:</b> the message, review and edits come back. Before, all was lost.</td></tr>
+    <tr><td>Refreshing the client page half way</td><td>Answers already given are kept.</td></tr>
+    <tr><td>Broken, cut-off, fake and very long client links</td><td>"This link does not open", with what to do next.</td></tr>
+    <tr><td>No internet, server errors, too many requests</td><td><b>Fixed:</b> plain messages instead of "error 500".</td></tr>
+    <tr><td>A server that never answers</td><td><b>Fixed:</b> gives up after 20 seconds (90 for a review or mockup).</td></tr>
+    <tr><td>Every AI service down</td><td><b>Fixed:</b> a basic review from the checklist and trade profiles, with a note (below). The mockup falls back to a basic layout.</td></tr>
+    <tr><td>Damaged data saved in the browser</td><td><b>Fixed:</b> a "Something went wrong" screen with Start again, instead of a blank page.</td></tr>
+    <tr><td>Removing a client's answers from the inbox</td><td><b>Fixed:</b> they no longer come back on the next check.</td></tr>
+  </table>
+  <img class="shot half" src="img/4-1-basic-review.png" alt="Basic review when the AI is down">
+  <div class="caption">With every AI switched off, a bakery still got 15 bakery questions, "modern" circled and 10 missing items.</div>
+
+  <h3>User feedback and what changed</h3>
+  <table>
+    <tr><th style="width:46%">What testers said</th><th>What changed</th></tr>
+    <tr><td>The map is too small on a computer</td><td>A larger map beside the results</td></tr>
+    <tr><td>Questions do not cover company contacts or the job itself</td><td>Contact and approval questions, then questions for each trade</td></tr>
+    <tr><td>Reviews are lost and there is only one inbox</td><td>Reviews are saved, with a private link for other devices</td></tr>
+    <tr><td>The client link is long and looks like a scam</td><td>One-line links</td></tr>
+    <tr><td>Answers can be sent half empty</td><td>Pick-one and pick-many labels, a check before sending, and Skip</td></tr>
+    <tr><td>Saved items cannot be edited</td><td>Notes on client answers and editable saved reviews</td></tr>
+  </table>
+</section>
+
+<!-- 6 Roadmap -->
+<section class="page-break">
+  <h2>6. Roadmap</h2>
+  <table>
+    <tr><th style="width:18%">When</th><th>What</th><th style="width:36%">Why</th></tr>
+    <tr><td><b>Next</b></td><td>Use Google Maps facts (opening hours, delivery, ratings) to turn open questions into yes/no ones</td><td>Fewer taps for the client; facts the freelancer already has are not asked again</td></tr>
+    <tr><td><b>Next</b></td><td>One question at a time on the client page, with a live preview of the site as they answer</td><td>Easier on a phone; the client sees the effect of each choice</td></tr>
+    <tr><td><b>Next</b></td><td>Lock answers and keep earlier versions</td><td>A record of what the client agreed to</td></tr>
+    <tr><td><b>Later</b></td><td>Export the mockup as a starting website or a design file</td><td>The freelancer starts building from it instead of redrawing it</td></tr>
+    <tr><td><b>Later</b></td><td>Tamil and Hindi for the client page and the questions</td><td>Many small business owners prefer their own language</td></tr>
+    <tr><td><b>Later</b></td><td>Optional accounts, so the inbox is not tied to one browser</td><td>Clearing browser data today loses the inbox unless the private link was saved</td></tr>
+    <tr><td><b>Later</b></td><td>Measure time saved and track which questions freelancers keep</td><td>Proof that it helps, and better questions over time</td></tr>
+  </table>
+
+  <h3>Known limitations today</h3>
+  <ul>
+    <li>Free AI tiers can be slow, busy or out of quota; then the review is a basic one.</li>
+    <li>The request limit is per network address, so people on one Wi-Fi share it.</li>
+    <li>The 48 trade profiles cover common small businesses; other trades rely on web search and the "what does your business do" question.</li>
+    <li>Changing questions does not update a link already sent; a new link is needed.</li>
+    <li>Edits to a review survive a refresh, but not closing the tab.</li>
+    <li>Removing a client's answers hides them in this browser; the server copy is deleted after 30 days.</li>
+  </ul>
+
+  <h2 style="margin-top:8mm">7. Timing, disclosure and team</h2>
+  <h3>When the improvements were built</h3>
+  <table>
+    <tr><th style="width:34%">Work</th><th>Date (IST)</th></tr>
+    <tr><td>Round 2 build</td><td>5 to 9 December 2026</td></tr>
+    <tr><td>Improvement 1, first version (trade profiles, ask-the-client question, ratings)</td><td>Committed 10 December, 00:40</td></tr>
+    <tr><td>Improvement 3, mockup</td><td>Built 10 December; committed 12 December</td></tr>
+    <tr><td>Improvement 2, and the designed looks of improvement 1</td><td>Built and committed 12 December</td></tr>
+    <tr><td>Reliability fixes and README check</td><td>12 December</td></tr>
+  </table>
+  <p class="note">Part of improvement 1 and the mockup were made on 10 December, between the end of Round 2 (9 December) and the start of Round 3 (11 December, 23:59). The commit history shows the real dates; we have not changed them.</p>
+
+  <h3>Team</h3>
+  <table>
+    <tr><th style="width:30%">Member</th><th style="width:32%">Round 1 plan role</th><th>Code behind their part</th></tr>
+    <tr><td>Akash Amalan L (leader)</td><td>AI pipeline and system design</td><td><code>pipeline.py</code>, <code>research.py</code>, <code>trades.py</code></td></tr>
+    <tr><td>Jarvis Steven J</td><td>Analysis engine and API</td><td><code>quote_check.py</code>, <code>checklist.py</code>, <code>limits.py</code></td></tr>
+    <tr><td>Rohithkumar K</td><td>Review screens and reply delivery</td><td><code>links.py</code>, <code>AnswerPage.jsx</code></td></tr>
+    <tr><td>Sudharsan S</td><td>Design, research and evaluation</td><td><code>AnswerStack.jsx</code>, <code>Saved.jsx</code></td></tr>
+  </table>
+  <p class="small">All commits were pushed from the team leader's computer, so GitHub shows one contributor. An AI coding assistant (Claude Code) wrote or changed a significant part of the code and documentation. Libraries and reused material, with their licences, are listed in the README.</p>
+</section>
+
+</body>
+</html>
