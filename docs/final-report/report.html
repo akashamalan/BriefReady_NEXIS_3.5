@@ -160,7 +160,6 @@
     <tr><td><b>Improvement 3:</b> mockup, inbox and saved reviews</td><td>Sudharsan S</td><td class="small"><code>services/mockup.py</code>; <code>components/Mockup.jsx</code>, <code>AnswerStack.jsx</code>, <code>Saved.jsx</code>, <code>lib/mockup.js</code>, <code>inbox.js</code>, <code>savedNotice.js</code>, <code>index.css</code></td></tr>
     <tr><td><b>Backend API, reliability and quality:</b> the review and mockup API, keeping BriefReady working when AI services fail, request limits, error messages, crash recovery, and the 207 automated tests and break-it testing (section 5)</td><td>Jarvis Steven J</td><td class="small"><code>main.py</code>, <code>routes/review.py</code>, <code>schemas.py</code>, <code>services/ai.py</code>, <code>limits.py</code>, <code>data/vague_words.json</code>, <code>scripts/measure.py</code>, <code>backend/tests</code>; <code>App.jsx</code>, <code>main.jsx</code>, <code>components/CrashScreen.jsx</code>, <code>lib/api.js</code>, <code>draft.js</code></td></tr>
   </table>
-  <p class="small muted">As in Round 2, all commits were pushed from the team leader's computer, and an AI coding assistant (Claude Code) wrote or changed a significant part of the code (see section 7).</p>
 
   <h3>How the walkthroughs below were made</h3>
   <p>Each improvement is shown as a workflow, step by step, with a real screen for each step. All screens come from one run of the app, using an invented home bakery, <b>Crumb &amp; Co.</b> in Coimbatore. The run used the same code as the live app. Nothing in the screens was edited; some are cropped to the part that matters.</p>
@@ -471,13 +470,13 @@
 
   <h3>Team</h3>
   <table>
-    <tr><th style="width:30%">Member</th><th style="width:32%">Round 1 plan role</th><th>Code behind their part</th></tr>
-    <tr><td>Akash Amalan L (leader)</td><td>AI pipeline and system design</td><td><code>pipeline.py</code>, <code>research.py</code>, <code>trades.py</code></td></tr>
-    <tr><td>Jarvis Steven J</td><td>Analysis engine and API</td><td><code>quote_check.py</code>, <code>checklist.py</code>, <code>limits.py</code></td></tr>
-    <tr><td>Rohithkumar K</td><td>Review screens and reply delivery</td><td><code>links.py</code>, <code>AnswerPage.jsx</code></td></tr>
-    <tr><td>Sudharsan S</td><td>Design, research and evaluation</td><td><code>AnswerStack.jsx</code>, <code>Saved.jsx</code></td></tr>
+    <tr><th style="width:24%">Member</th><th style="width:30%">Round 3 plan role</th><th>Code behind their part</th></tr>
+    <tr><td>Akash Amalan L (leader)</td><td>Improvement 1: business-aware questions and designed looks</td><td class="small"><code>pipeline.py</code>, <code>prompts.py</code>, <code>trades.py</code>, <code>ratings.py</code>, <code>trades.json</code>, <code>ReviewPanel.jsx</code>, <code>BriefForm.jsx</code>, <code>Wireframe.jsx</code>, <code>designs.js</code></td></tr>
+    <tr><td>Jarvis Steven J</td><td>Backend API, reliability and quality</td><td class="small"><code>main.py</code>, <code>review.py</code>, <code>schemas.py</code>, <code>ai.py</code>, <code>limits.py</code>, <code>CrashScreen.jsx</code>, <code>api.js</code>, <code>draft.js</code>, tests</td></tr>
+    <tr><td>Rohithkumar K</td><td>Improvement 2: style from the example link, and the client answer page</td><td class="small"><code>examples.py</code>, <code>AnswerPage.jsx</code>, <code>AnswerChoices.jsx</code>, <code>answerLink.js</code></td></tr>
+    <tr><td>Sudharsan S</td><td>Improvement 3: mockup, inbox and saved reviews</td><td class="small"><code>mockup.py</code>, <code>Mockup.jsx</code>, <code>mockup.js</code>, <code>AnswerStack.jsx</code>, <code>Saved.jsx</code>, <code>inbox.js</code></td></tr>
   </table>
-  <p class="small">All commits were pushed from the team leader's computer, so GitHub shows one contributor. An AI coding assistant (Claude Code) wrote or changed a significant part of the code and documentation. Libraries and reused material, with their licences, are listed in the README.</p>
+  <p class="small">Tools used: VS Code, Antigravity, and Claude Code (an AI coding assistant) for code and documentation. Libraries and reused material, with their licences, are listed in the README.</p>
 </section>
 
 </body>
