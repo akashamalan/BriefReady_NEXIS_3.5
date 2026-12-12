@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import AnswerStack from '@/components/AnswerStack'
 import { deleteSaved, readInbox, readSaved, saveReview } from '@/lib/api'
 import { inboxId, removedIds, privateLink } from '@/lib/inbox'
-import { newSaved, SAVED_CHANGE, seenSaved } from '@/lib/savedNotice'
+import { forgetSaved, keepOnlySaved, newSaved, SAVED_CHANGE, seenSaved } from '@/lib/savedNotice'
 import { holdPageScroll } from '@/lib/smoothScroll'
 
 function useCopy() {
@@ -139,6 +139,14 @@ export default function Saved() {
     }
   }, [])
 
+  // On page load, drop "new" marks for reviews that were deleted, for example from another device.
+  useEffect(() => {
+    if (!newSaved()) return
+    readSaved(inboxId())
+      .then((list) => keepOnlySaved(list.map((review) => review.id)))
+      .catch(() => {})
+  }, [])
+
   function show() {
     setOpen(true)
     seenSaved()
@@ -169,6 +177,7 @@ export default function Saved() {
     if (!window.confirm('Delete this saved review? This cannot be undone.')) return
     try {
       await deleteSaved(inboxId(), id)
+      forgetSaved(id)
       load()
     } catch {
       setFailed(true)
