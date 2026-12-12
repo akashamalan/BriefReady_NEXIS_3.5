@@ -1,5 +1,6 @@
 // A plain wireframe of a web page: white, grey and black, with a few real words.
-// The style question tints it with the colours of each look.
+// The style question draws it in each look's colours: a stock look, or one the AI designed for this client.
+import { designStyle } from '@/lib/designs'
 
 const lines = (n, cls = '') => Array.from({ length: n }, (_, i) => <span key={i} className={`wf-line ${cls}`} />)
 const icons = (n, cls) => Array.from({ length: n }, (_, i) => <i key={i} className={cls} />)
@@ -106,8 +107,18 @@ function Block({ type, name }) {
   }
 }
 
-export default function Wireframe({ blocks, look, name }) {
+export default function Wireframe({ blocks, look, design, name }) {
   const label = name || 'Your business'
+  if (design) {
+    return (
+      <div className="wf wf-look is-designed" data-hero={design.hero} data-corners={design.corners} style={designStyle(design)} aria-hidden="true">
+        <div className="wf-bar"><i /><i /><i /></div>
+        <div className="wf-page">
+          {blocks.slice(0, 6).map((block, i) => <Block key={`${block}-${i}`} type={block} name={label} />)}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={`wf${look ? ` wf-look look-${look}` : ''}`} aria-hidden="true">
       <div className="wf-bar"><i /><i /><i /></div>

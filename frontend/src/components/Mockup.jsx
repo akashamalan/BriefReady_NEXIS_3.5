@@ -1,6 +1,7 @@
 // A grey wireframe of the client's website, planned by the AI from their answers, for the designer.
 // Grey boxes show the layout, and its menu, buttons and forms work. Numbered blue notes point at what the client asked for.
 // Below it, every answer is checked: where the mockup shows it, or that it is still missing.
+import { designStyle, pickedDesign } from '@/lib/designs'
 import { useEffect, useRef, useState } from 'react'
 
 const SPARKLE = 'M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5ZM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z'
@@ -420,7 +421,9 @@ export default function Mockup({ entry, plan, status, error, onRetry }) {
   const [done, setDone] = useState([])
   const [copied, setCopied] = useState('')
   const [toast, setToast] = useState('')
+  const [themed, setThemed] = useState(true)
   const board = useRef(null)
+  const theirs = pickedDesign(entry.answers)
 
   if (status === 'loading' || status === 'checked') return <Loading entry={entry} plan={plan} finished={status === 'checked'} />
 
@@ -504,6 +507,15 @@ export default function Mockup({ entry, plan, status, error, onRetry }) {
       {plan.source === 'basic' && <p className="mk-basic">The AI was busy, so this is a basic layout from the pages they picked. Press Generate again later for a full one.</p>}
       <p className="mk-hint">
         <span>Click around. It works like the real site.</span>
+        {theirs && (
+          <span className="mk-look" role="group" aria-label="How the mockup looks">
+            <button type="button" className={themed ? '' : 'is-on'} aria-pressed={!themed} onClick={() => setThemed(false)}>Grey</button>
+            <button type="button" className={themed ? 'is-on' : ''} aria-pressed={themed} onClick={() => setThemed(true)}>
+              <i style={{ background: theirs.design.bg, boxShadow: `inset -6px 0 0 ${theirs.design.accent}` }} />
+              Their look: {theirs.label}
+            </button>
+          </span>
+        )}
         {wanted > 0 && (
           <span className="mk-legend">
             <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M28 3C20 1 11 5 4 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M3 7.5 3.5 14 10 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -513,7 +525,7 @@ export default function Mockup({ entry, plan, status, error, onRetry }) {
       </p>
 
       <div className="mk-board" key={current.name} ref={board}>
-        <div className="mk-window">
+        <div className={`mk-window${theirs && themed ? ' is-themed' : ''}`} data-corners={theirs?.design.corners} style={theirs && themed ? designStyle(theirs.design, '--t') : undefined}>
           <div className="mk-chrome"><i /><i /><i /><span>https://{domainOf(name)}/{current === plan.pages[0] ? '' : current.name.toLowerCase().replace(/\s+/g, '-')}</span></div>
           <nav className="mk-nav">
             <button type="button" className="mk-logo" onClick={() => openPage(0)}>{name || 'Your business'}</button>

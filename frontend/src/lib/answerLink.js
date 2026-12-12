@@ -1,5 +1,6 @@
 // Client links are short: the questions are stored for 30 days under a random code (#q=code).
 // Older links carried the questions inside the link itself (#answer=) and still open.
+import { packDesign, unpackDesign } from '@/lib/designs'
 import { readLink, saveLink } from '@/lib/api'
 
 const SHORT = '#q='
@@ -38,6 +39,7 @@ export async function createAnswerLink({ business, kind, questions, inbox }) {
       // Asked about a website the client pointed at: shown to them as "from the example you gave".
       x: question.source === 'example' ? 1 : 0,
       e: question.example ?? '',
+      d: (question.designs ?? []).map(packDesign),
     })),
   }
   const code = await saveLink(JSON.stringify(payload))
@@ -83,6 +85,7 @@ export async function readAnswerLink(hash = location.hash) {
       why: String(question.w ?? '').slice(0, 140),
       source: question.x === 1 ? 'example' : '',
       example: String(question.e ?? '').slice(0, 120),
+      designs: Array.isArray(question.d) ? question.d.slice(0, 10).map(unpackDesign) : [],
     })),
   }
 }
@@ -122,6 +125,7 @@ export function answerPairs(questions, answers) {
       suggested: question.suggested,
       source: question.source ?? '',
       example: question.example ?? '',
+      designs: question.designs ?? [],
     }
   })
 }

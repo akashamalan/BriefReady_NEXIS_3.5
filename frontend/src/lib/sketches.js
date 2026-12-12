@@ -48,6 +48,8 @@ function fromWords(option) {
 // Returns { blocks, look } or null when the choice has no picture.
 export function sketchFor(question, option, index) {
   const look = question.looks?.[index]
+  const design = question.designs?.[index]
+  if (design && LOOKS.includes(look)) return { blocks: ['nav', 'hero', 'gallery'], look, design }
   if (LOOKS.includes(look)) return { blocks: ['nav', 'hero', 'gallery'], look }
   if (look === 'mix') return null
   const sent = question.sketches?.[index]

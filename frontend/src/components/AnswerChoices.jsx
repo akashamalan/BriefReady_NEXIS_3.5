@@ -25,7 +25,7 @@ export function Option({ picture, selected, multi, suggested, sketch, business, 
   return (
     <button type="button" role={role} aria-checked={selected} disabled={readOnly} className={`answer-picture${selected ? ' is-picked' : ''}`} onClick={onClick}>
       {sketch ? (
-        <Wireframe blocks={sketch.blocks} look={sketch.look} name={business} />
+        <Wireframe blocks={sketch.blocks} look={sketch.look} design={sketch.design} name={business} />
       ) : (
         <span className="answer-picture-blank" aria-hidden="true">
           {/not sure|example/i.test(children) ? 'We will show you examples' : 'Tell us in a note'}

@@ -8,9 +8,10 @@ import { readInbox, saveNotes } from '@/lib/api'
 import { inboxId } from '@/lib/inbox'
 import { useMockup, useSavedMockup } from '@/lib/mockup'
 import { sketchFor } from '@/lib/sketches'
+import { pickedDesign } from '@/lib/designs'
 
 function drawings(item) {
-  const question = { gap: item.gap, options: item.options ?? [], looks: item.looks ?? [], sketches: item.sketches ?? [] }
+  const question = { gap: item.gap, options: item.options ?? [], looks: item.looks ?? [], designs: item.designs ?? [], sketches: item.sketches ?? [] }
   const sketches = question.options.map((option, i) => sketchFor(question, option, i))
   return { sketches, visual: sketches.filter(Boolean).length >= 2 }
 }
@@ -37,7 +38,7 @@ function Preview({ entry }) {
     <>
       {thumbs.length > 0 && (
         <span className="stack-thumbs" aria-hidden="true">
-          {thumbs.slice(0, 3).map((sketch, i) => <Wireframe key={i} blocks={sketch.blocks} look={sketch.look} name={entry.business} />)}
+          {thumbs.slice(0, 3).map((sketch, i) => <Wireframe key={i} blocks={sketch.blocks} look={sketch.look} design={sketch.design} name={entry.business} />)}
         </span>
       )}
       {words.length > 0 && (
@@ -242,7 +243,7 @@ function AnswerView({ entry, editable, onClose, start = 'answers' }) {
               </button>
             )}
             <h2>{entry.business || (wide && mockup.plan?.brand) || 'Your client'}</h2>
-            <p>{wide ? 'The website they described, as a grey layout for you to build from.' : 'Exactly what they chose and wrote.'}</p>
+            <p>{wide ? (pickedDesign(entry.answers) ? 'The website they described, in the look they picked, for you to build from.' : 'The website they described, as a grey layout for you to build from.') : 'Exactly what they chose and wrote.'}</p>
             <p role="status">{status}</p>
           </div>
           <div className="answer-view-actions">

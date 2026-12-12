@@ -1566,3 +1566,48 @@ a.send-primary { text-decoration: none; }
 .example-answers .is-no b { color: var(--muted); background: #eef1f5; }
 .example-answers .is-open b { color: var(--accent); background: #eef3fe; }
 .example-answers .send-quiet { justify-self: start; }
+
+/* Looks the AI designed for this client. Shades come from the page and text colours. */
+.wf.is-designed { --w-soft: color-mix(in srgb, var(--w-ink) 9%, var(--w-bg)); --w-mid: color-mix(in srgb, var(--w-ink) 24%, var(--w-bg)); --w-line: color-mix(in srgb, var(--w-ink) 14%, var(--w-bg)); }
+.wf.is-designed .wf-bar i { background: var(--w-mid); }
+.wf.is-designed[data-hero='photo'] .wf-hero { min-height: 21cqw; align-content: end; color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--w-accent) 72%, #000) 0%, color-mix(in srgb, var(--w-accent) 30%, #000) 100%); }
+.wf.is-designed[data-hero='photo'] .wf-hero .wf-line { background: rgb(255 255 255 / 0.55); }
+.wf.is-designed[data-hero='photo'] .wf-hero .wf-btn { color: var(--w-ink); background: var(--w-bg); }
+.wf.is-designed[data-hero='split'] .wf-hero { grid-template-columns: 1.15fr 1fr; padding: 0; background: none; }
+.wf.is-designed[data-hero='split'] .wf-hero > * { grid-column: 1; }
+.wf.is-designed[data-hero='split'] .wf-hero::after { content: ''; grid-column: 2; justify-self: stretch; align-self: stretch; grid-row: 1 / span 3; min-height: 18cqw; background: color-mix(in srgb, var(--w-accent) 34%, var(--w-bg)); border-radius: 2cqw; }
+.wf.is-designed[data-hero='split'] .wf-hero strong { white-space: normal; }
+.wf.is-designed[data-hero='centered'] .wf-hero { justify-items: center; padding: 5cqw 4cqw; text-align: center; background: none; border-top: 1px solid var(--w-line); border-bottom: 1px solid var(--w-line); border-radius: 0; }
+.wf.is-designed[data-hero='centered'] .wf-hero .wf-btn { justify-self: center; }
+.wf.is-designed[data-hero='text'] .wf-hero { padding: 2cqw 0; background: none; }
+.wf.is-designed[data-hero='text'] .wf-hero strong { font-size: 8.6cqw; white-space: normal; }
+.wf.is-designed[data-corners='sharp'] :is(.wf-hero, .wf-hero::after, .wf-btn, .wf-img) { border-radius: 0; }
+.wf.is-designed[data-corners='round'] .wf-btn { border-radius: 999px; }
+.wf.is-designed[data-corners='round'] :is(.wf-hero, .wf-img) { border-radius: 4cqw; }
+
+/* The mockup in the look the client picked. */
+.mk-look { display: inline-flex; padding: 2px; background: #eef1f6; border-radius: 999px; }
+.mk-look button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; font: inherit; font-size: 12px; font-weight: 600; color: #5b6576; background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.mk-look button.is-on { color: #1f2633; background: #fff; box-shadow: 0 1px 2px rgb(19 29 52 / 0.12); }
+.mk-look i { width: 14px; height: 14px; border: 1px solid rgb(0 0 0 / 0.15); border-radius: 50%; }
+.mk-window.is-themed { --t-soft: color-mix(in srgb, var(--t-ink) 5%, var(--t-bg)); --t-line: color-mix(in srgb, var(--t-ink) 13%, var(--t-bg)); --t-mid: color-mix(in srgb, var(--t-ink) 22%, var(--t-bg)); color: var(--t-ink); background: var(--t-bg); transition: background 240ms ease, color 240ms ease; }
+.mk-window.is-themed :is(.mk-logo, .mk-section h3, .mk-section h4, .mk-hero-block strong) { font-family: var(--t-head); }
+.mk-window.is-themed .mk-nav span { color: color-mix(in srgb, var(--t-ink) 60%, var(--t-bg)); }
+.mk-window.is-themed .mk-nav span button:hover, .mk-window.is-themed .mk-nav span button.is-here { color: var(--t-ink); }
+.mk-window.is-themed .mk-section { background: var(--t-soft); border-color: var(--t-line); }
+.mk-window.is-themed .mk-hero-block { background: color-mix(in srgb, var(--t-accent) 14%, var(--t-bg)); }
+.mk-window.is-themed .mk-btn { color: var(--t-on); background: var(--t-accent); }
+.mk-window.is-themed .mk-btn:hover { background: color-mix(in srgb, var(--t-accent) 85%, #000); }
+.mk-window.is-themed .mk-btn.is-light { color: var(--t-ink); background: var(--t-bg); }
+.mk-window.is-themed :is(.mk-card, .mk-quote, .mk-chips span, .mk-form :is(input, textarea)) { color: var(--t-ink); background: var(--t-bg); border-color: var(--t-line); }
+.mk-window.is-themed :is(.mk-photo, .mk-lines i, .mk-rows li::after) { background: var(--t-mid); }
+.mk-window.is-themed .mk-cta-block { background: var(--t-accent); border-color: var(--t-accent); }
+.mk-window.is-themed .mk-cta strong { color: var(--t-on); }
+.mk-window.is-themed .mk-foot { color: color-mix(in srgb, var(--t-ink) 65%, var(--t-bg)); background: var(--t-soft); }
+.mk-window.is-themed .mk-foot b { color: var(--t-ink); }
+.mk-window.is-themed[data-corners='sharp'] :is(.mk-section, .mk-btn, .mk-card, .mk-photo) { border-radius: 2px; }
+
+
+/* Long look names, such as a website address, wrap instead of stretching the card. */
+.answer-picture { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.answer-picture-label > span:last-child { min-width: 0; overflow-wrap: anywhere; }
