@@ -86,6 +86,19 @@ class Brief(BaseModel):
     to_be_confirmed: list[str]
 
 
+Hex = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
+
+
+class LookDesign(BaseModel):
+    """A website look the AI designed for this client: drawn on the client's page as a small site picture."""
+    bg: Hex
+    ink: Hex
+    accent: Hex
+    font: Literal["sans", "serif", "display", "rounded", "mono"] = "sans"
+    corners: Literal["sharp", "soft", "round"] = "soft"
+    hero: Literal["photo", "split", "centered", "text"] = "photo"
+
+
 class Question(BaseModel):
     text: str
     tag: Tag
@@ -101,6 +114,8 @@ class Question(BaseModel):
     # "example" when the question comes from a website the client pointed at, named in example.
     source: str = ""
     example: str = ""
+    # One design per option of the style question ("Not sure" has none).
+    designs: list[LookDesign | None] = Field(default_factory=list)
 
     _check_gap = field_validator("gap")(known_decision)
 
@@ -168,6 +183,7 @@ class AnswerItem(BaseModel):
     suggested: int = -1
     source: str = Field("", max_length=20)  # "example" when asked about a site the client linked
     example: str = Field("", max_length=120)
+    designs: list[LookDesign | None] = Field(default_factory=list, max_length=10)
 
 
 class AnswersRequest(BaseModel):

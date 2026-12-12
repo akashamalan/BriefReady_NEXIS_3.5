@@ -25,7 +25,7 @@ def test_choices_come_back_as_sent(client):
         "sketches": [["nav", "hero"], ["nav"]], "suggested": 0,
     }
     assert send(client, answer).status_code == 200
-    assert client.get(f"/inbox/{SECRET}").json()["entries"][0]["answers"] == [{**answer, "source": "", "example": ""}]
+    assert client.get(f"/inbox/{SECRET}").json()["entries"][0]["answers"] == [{**answer, "source": "", "example": "", "designs": []}]
 
 
 def test_text_only_answers_still_work(client):

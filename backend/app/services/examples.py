@@ -316,10 +316,13 @@ def read_look(css):
         rgb = to_rgb(match.group(0))
         if rgb:
             counts[rgb] += 1
-    named = Counter()
-    for rgb, count in counts.items():
-        named[colour_name(rgb)] += count
+    named, sample = Counter(), {}
+    for rgb, count in counts.most_common():
+        name = colour_name(rgb)
+        named[name] += count
+        sample.setdefault(name, "#%02x%02x%02x" % rgb)  # the most used shade of each colour
     accents = [name for name, _ in named.most_common() if name not in ("black", "white", "grey")][:3]
+    palette = [sample[name] for name in accents]
     background = None
     match = BACKGROUND.search(css)
     if match:
@@ -330,7 +333,7 @@ def read_look(css):
             name = name.strip().strip("'\"")
             if name and name.lower() not in GENERIC_FONTS and not name.startswith("var(") and len(name) < 30:
                 fonts.append(name)
-    return accents, background, [font for font, _ in Counter(fonts).most_common(3)]
+    return accents, palette, background, [font for font, _ in Counter(fonts).most_common(3)]
 
 
 def google_fonts(links):
@@ -349,7 +352,7 @@ def read_facts(page, page_url, css_texts=()):
     except (AssertionError, ValueError):
         pass
     css = "\n".join([*reader.styles, *reader.inline, *css_texts, reader.theme])
-    accents, background, fonts = read_look(css)
+    accents, palette, background, fonts = read_look(css)
     fonts = _unique(google_fonts(reader.font_links) + fonts, 3)
     mood = []
     if background:
@@ -357,8 +360,9 @@ def read_facts(page, page_url, css_texts=()):
         mood.append("dark background" if light < 0.35 else "light background")
     if reader.theme and to_rgb(reader.theme):
         theme = colour_name(to_rgb(reader.theme))
-        if theme not in ("black", "white", "grey"):
-            accents = _unique([theme, *accents], 3)
+        if theme not in ("black", "white", "grey") and theme not in accents:
+            accents = [theme, *accents][:3]
+            palette = ["#%02x%02x%02x" % to_rgb(reader.theme), *palette][:3]
     if not accents:
         mood.append("mostly black, white and grey")
     if reader.images >= 12:
@@ -373,6 +377,8 @@ def read_facts(page, page_url, css_texts=()):
         "colours": accents,
         "mood": mood,
         "fonts": fonts,
+        "palette": palette,
+        "background": "#%02x%02x%02x" % background if background else "",
         "images": reader.images,
         "words": reader.words,
         "stylesheets": reader.stylesheets,
@@ -503,9 +509,26 @@ def plan_example(message, example):
 YES_NO = ["Yes", "No", "Not sure"]
 
 
+def style_note(example):
+    """What a read example looks like, for the AI that designs the looks the client chooses from."""
+    facts = example["facts"]
+    parts = []
+    if facts.get("palette"):
+        parts.append("main colours " + ", ".join(f"{name} {code}" for name, code in zip(facts["colours"], facts["palette"])))
+    if facts.get("background"):
+        parts.append(f"background {facts['background']}")
+    parts += facts.get("mood", [])
+    if facts.get("fonts"):
+        parts.append("fonts " + ", ".join(facts["fonts"]))
+    if facts.get("menu"):
+        parts.append("pages " + ", ".join(facts["menu"][:6]))
+    return f"{example['domain']}: " + "; ".join(parts) if parts else ""
+
+
 def example_questions(message, own_website=""):
-    """The examples found in the message, and the questions to ask the client about them."""
-    examples, questions = [], []
+    """The examples found in the message, the questions to ask the client about them, and a short
+    note on how each read example looks (for designing the looks)."""
+    examples, questions, notes = [], [], []
     own = domain_of(own_website) if own_website else ""
     for url in find_links(message):
         example = read_example(url)
@@ -522,6 +545,9 @@ def example_questions(message, own_website=""):
                 "example": domain,
             })
         if example["read"]:
+            note = style_note(example)
+            if note:
+                notes.append(note + (" (the client's own site)" if domain == own else ""))
             traits, asks = plan_example(message, example)
             example["traits"] = traits
             for ask in asks:
@@ -548,4 +574,4 @@ def example_questions(message, own_website=""):
             })
         example.pop("facts", None)
         examples.append(example)
-    return examples, questions
+    return examples, questions, "\n".join(notes)

@@ -1,4 +1,5 @@
 import json
+import re
 import logging
 
 from groq import (
@@ -178,6 +179,7 @@ def read_question_reply(content, count):
         "questions": [q.strip() for q in questions] if usable else None,
         "insight": read_insight(data.get("insight")),
         "looks": read_looks(data.get("looks")),
+        "style_questions": read_style_questions(data.get("style_questions")),
         "choices": read_choices(data.get("choices"), count),
         "name": short_text(data.get("name"), 80),
         "trade": short_text(data.get("trade"), 60),
@@ -285,22 +287,72 @@ def read_looks(raw):
             continue
         label = label[0].upper() + label[1:]
         seen.add(item["id"])
-        looks.append({"id": item["id"], "label": label, "why": short_text(item.get("why"), 120)})
+        looks.append({"id": item["id"], "label": label, "why": short_text(item.get("why"), 120), "design": read_design(item.get("design"))})
     return looks[:4]
 
 
-def ask_question_writer(client, text, context, questions, notes="", profile=None):
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+DESIGN_CHOICES = {
+    "font": ("sans", "serif", "display", "rounded", "mono"),
+    "corners": ("sharp", "soft", "round"),
+    "hero": ("photo", "split", "centered", "text"),
+}
+
+
+def brightness(code):
+    """Relative luminance of a #rrggbb colour, as used for contrast checks."""
+    def channel(value):
+        value /= 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(int(code[i:i + 2], 16)) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(first, second):
+    high, low = sorted((brightness(first), brightness(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def read_design(raw):
+    """A look the AI designed, checked so its text stays readable. None when it is unusable."""
+    if not isinstance(raw, dict) or not all(isinstance(raw.get(key), str) and HEX.match(raw[key]) for key in ("bg", "ink", "accent")):
+        return None
+    design = {key: raw[key].lower() for key in ("bg", "ink", "accent")}
+    if contrast(design["ink"], design["bg"]) < 4.5:
+        design["ink"] = max(("#111111", "#ffffff"), key=lambda ink: contrast(ink, design["bg"]))
+    if contrast(design["accent"], design["bg"]) < 1.8:
+        design["accent"] = design["ink"]
+    for key, allowed in DESIGN_CHOICES.items():
+        design[key] = raw.get(key) if raw.get(key) in allowed else allowed[0] if key != "corners" else "soft"
+    return design
+
+
+def read_style_questions(raw):
+    if not isinstance(raw, list):
+        return []
+    questions = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        text = short_text(item.get("text"), 160)
+        options = [short_text(option, 40) for option in item.get("options", []) if isinstance(option, str) and option.strip()]
+        if text and 2 <= len(options) <= 4:
+            questions.append({"text": text, "options": options[:4]})
+    return questions[:2]
+
+
+def ask_question_writer(client, text, context, questions, notes="", profile=None, examples=""):
     reply = create(
         client,
         model=config.AI_MODEL,
-        messages=build_question_messages(text, context, questions, notes, profile),
+        messages=build_question_messages(text, context, questions, notes, profile, examples),
         response_format={"type": "json_object"},
         temperature=0.2,
     )
     return reply.choices[0].message.content
 
 
-def write_questions(text, context, questions, notes="", profile=None):
+def write_questions(text, context, questions, notes="", profile=None, examples=""):
     """Plain, personal wording for the questions, plus a short note on the business.
 
     Returns None when the AI cannot help; the review then keeps the stock questions.
@@ -308,7 +360,7 @@ def write_questions(text, context, questions, notes="", profile=None):
     if not questions and not context:
         return None
     try:
-        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions, notes, profile))
+        reply = use_keys(lambda client: ask_question_writer(client, text, context, questions, notes, profile, examples))
         return read_question_reply(reply, len(questions))
     except (AIUnavailable, BadReply, GroqError) as error:
         log.warning("Question rewrite skipped: %s", type(error).__name__)
