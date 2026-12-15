@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import mapsPin from '@/assets/google-maps-pin.svg'
 import { PLACE_FIELDS, loadGoogleMaps, mapsSearchUrl, onKeyRefused, toBusiness } from '@/lib/googleMaps'
+import { searchOpenStreetMap } from '@/lib/openStreetMap'
 
 const INDIA = { lat: 22.5, lng: 79 }
 const SEARCH_DELAY_MS = 600
@@ -105,6 +106,15 @@ export default function MapsDialog({ open, origin, onClose, onUse }) {
       await showMarkers(maps, found)
     } catch (err) {
       if (searchId !== searchRef.current) return
+      const fallback = await searchOpenStreetMap(text).catch(() => [])
+      if (searchId !== searchRef.current) return
+      if (fallback.length) {
+        setResults(fallback)
+        setSelectedId(fallback[0].id)
+        setStatus('fallback')
+        setError('')
+        return
+      }
       setResults([])
       setStatus('error')
       setError(err.message?.includes('PERMISSION') ? KEY_REFUSED : 'The search did not work. Try again in a moment.')
@@ -195,6 +205,7 @@ export default function MapsDialog({ open, origin, onClose, onUse }) {
         {status === 'error' && <p className="maps-message is-error">{error}</p>}
         {results.length > 0 && status !== 'error' && (
           <>
+            {status === 'fallback' && <p className="maps-message">Google Maps is unavailable right now, so these results come from OpenStreetMap.</p>}
             <h3 className="maps-results-title">Results{status === 'searching' && <span> · updating</span>}</h3>
             <ul>
               {results.map((place) => (
@@ -211,7 +222,7 @@ export default function MapsDialog({ open, origin, onClose, onUse }) {
         )}
       </div>
 
-      <p className="maps-footnote">Results come from Google Maps. Confirm the details with your client.</p>
+      <p className="maps-footnote">{status === 'fallback' ? 'Results come from OpenStreetMap. Confirm the details with your client.' : 'Results come from Google Maps. Confirm the details with your client.'}</p>
       <footer className="maps-footer">
         <button type="button" className="outline-button" onClick={onClose}>Cancel</button>
         <a className="use-button is-large" href={mapsSearchUrl(query.trim() || 'business')} target="_blank" rel="noreferrer">
